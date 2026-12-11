@@ -1,0 +1,260 @@
+[
+  {
+    "id": "dev_normal",
+    "characterGroupId": "dev",
+    "name": "Dev",
+    "title": "The Developer",
+    "form": "Normal",
+    "image": "/cards/dev-normal.png",
+    "rarity": "common",
+    "stats": { "hp": 80, "atk": 15, "def": 5, "spd": 10 },
+    "passive": {
+      "id": "debugging_instinct",
+      "name": "Debugging Instinct",
+      "description": "Recovers 3 HP at the start of each of its turns.",
+      "trigger": "on_turn_start",
+      "effect": { "type": "heal", "amount": 3 }
+    },
+    "activeAbilities": [
+      {
+        "id": "quick_fix",
+        "name": "Quick Fix",
+        "description": "A fast, strong hit.",
+        "target": "opponent",
+        "cooldown": 1,
+        "effect": { "type": "damage", "power": 1.3 }
+      },
+      {
+        "id": "code_review",
+        "name": "Code Review",
+        "description": "Raises DEF for 2 turns.",
+        "target": "self",
+        "cooldown": 3,
+        "effect": { "type": "stat_modifier", "stat": "def", "amount": 4, "duration": 2 }
+      }
+    ],
+    "weakness": {
+      "id": "production_deadline",
+      "name": "Production Deadline",
+      "description": "Below half HP, DEF drops by 3.",
+      "trigger": "hp_below_half",
+      "effect": { "type": "stat_modifier", "stat": "def", "amount": -3, "duration": 0 }
+    },
+    "tags": ["damage"]
+  },
+  {
+    "id": "dev_sleeper",
+    "characterGroupId": "dev",
+    "name": "Dev",
+    "title": "The Developer (3 AM)",
+    "form": "Sleeper",
+    "image": "/cards/dev-sleeper.png",
+    "rarity": "rare",
+    "stats": { "hp": 70, "atk": 8, "def": 4, "spd": 4 },
+    "passive": {
+      "id": "dream_state",
+      "name": "Dream State",
+      "description": "Recovers 2 HP whenever it takes damage.",
+      "trigger": "on_damaged",
+      "effect": { "type": "heal", "amount": 2 }
+    },
+    "activeAbilities": [
+      {
+        "id": "wake_up",
+        "name": "Wake Up!",
+        "description": "A huge, slow-charging strike.",
+        "target": "opponent",
+        "cooldown": 4,
+        "effect": { "type": "damage", "power": 2.5 }
+      },
+      {
+        "id": "coffee",
+        "name": "Coffee",
+        "description": "Restores 20 HP.",
+        "target": "self",
+        "cooldown": 3,
+        "effect": { "type": "heal", "amount": 20 }
+      }
+    ],
+    "weakness": {
+      "id": "groggy",
+      "name": "Groggy",
+      "description": "Permanently lowered SPD.",
+      "trigger": "always",
+      "effect": { "type": "stat_modifier", "stat": "spd", "amount": -2, "duration": 0 }
+    },
+    "tags": ["burst"]
+  },
+  {
+    "id": "manager_normal",
+    "characterGroupId": "manager",
+    "name": "Manager",
+    "title": "The Manager",
+    "form": "Normal",
+    "image": "/cards/manager-normal.png",
+    "rarity": "common",
+    "stats": { "hp": 90, "atk": 11, "def": 8, "spd": 7 },
+    "passive": {
+      "id": "pass_the_blame",
+      "name": "Pass the Blame",
+      "description": "Reflects 2 damage back to any attacker.",
+      "trigger": "on_damaged",
+      "effect": { "type": "reflect", "amount": 2 }
+    },
+    "activeAbilities": [
+      {
+        "id": "reorg",
+        "name": "Reorg",
+        "description": "A heavy hit.",
+        "target": "opponent",
+        "cooldown": 2,
+        "effect": { "type": "damage", "power": 1.5 }
+      },
+      {
+        "id": "delegate",
+        "name": "Delegate",
+        "description": "Raises ATK for 2 turns.",
+        "target": "self",
+        "cooldown": 3,
+        "effect": { "type": "stat_modifier", "stat": "atk", "amount": 4, "duration": 2 }
+      }
+    ],
+    "weakness": {
+      "id": "micromanaging",
+      "name": "Micromanaging",
+      "description": "Permanently lowered ATK.",
+      "trigger": "always",
+      "effect": { "type": "stat_modifier", "stat": "atk", "amount": -1, "duration": 0 }
+    },
+    "tags": ["tank"]
+  },
+  {
+    "id": "intern_normal",
+    "characterGroupId": "intern",
+    "name": "Intern",
+    "title": "The Intern",
+    "form": "Normal",
+    "image": "/cards/intern-normal.png",
+    "rarity": "common",
+    "stats": { "hp": 60, "atk": 14, "def": 2, "spd": 14 },
+    "passive": {
+      "id": "eager",
+      "name": "Eager",
+      "description": "Permanently raised SPD.",
+      "trigger": "always",
+      "effect": { "type": "stat_modifier", "stat": "spd", "amount": 2, "duration": 0 }
+    },
+    "activeAbilities": [
+      {
+        "id": "coffee_run",
+        "name": "Coffee Run",
+        "description": "Restores 15 HP.",
+        "target": "self",
+        "cooldown": 2,
+        "effect": { "type": "heal", "amount": 15 }
+      },
+      {
+        "id": "hustle",
+        "name": "Hustle",
+        "description": "An all-out attack.",
+        "target": "opponent",
+        "cooldown": 2,
+        "effect": { "type": "damage", "power": 1.6 }
+      }
+    ],
+    "weakness": {
+      "id": "burnout",
+      "name": "Burnout",
+      "description": "Below half HP, ATK drops by 4.",
+      "trigger": "hp_below_half",
+      "effect": { "type": "stat_modifier", "stat": "atk", "amount": -4, "duration": 0 }
+    },
+    "tags": ["fast"]
+  },
+  {
+    "id": "designer_normal",
+    "characterGroupId": "designer",
+    "name": "Designer",
+    "title": "The Designer",
+    "form": "Normal",
+    "image": "/cards/designer-normal.png",
+    "rarity": "rare",
+    "stats": { "hp": 70, "atk": 13, "def": 4, "spd": 12 },
+    "passive": {
+      "id": "pixel_perfect",
+      "name": "Pixel Perfect",
+      "description": "Permanently raised ATK.",
+      "trigger": "always",
+      "effect": { "type": "stat_modifier", "stat": "atk", "amount": 1, "duration": 0 }
+    },
+    "activeAbilities": [
+      {
+        "id": "mockup",
+        "name": "Mockup",
+        "description": "A quick, precise hit.",
+        "target": "opponent",
+        "cooldown": 1,
+        "effect": { "type": "damage", "power": 1.4 }
+      },
+      {
+        "id": "feedback_loop",
+        "name": "Feedback Loop",
+        "description": "Raises ATK sharply for 2 turns.",
+        "target": "self",
+        "cooldown": 4,
+        "effect": { "type": "stat_modifier", "stat": "atk", "amount": 5, "duration": 2 }
+      }
+    ],
+    "weakness": {
+      "id": "creative_block",
+      "name": "Creative Block",
+      "description": "Below half HP, DEF drops by 2.",
+      "trigger": "hp_below_half",
+      "effect": { "type": "stat_modifier", "stat": "def", "amount": -2, "duration": 0 }
+    },
+    "tags": ["damage"]
+  },
+  {
+    "id": "qa_normal",
+    "characterGroupId": "qa",
+    "name": "QA",
+    "title": "The Tester",
+    "form": "Tank",
+    "image": "/cards/qa-tank.png",
+    "rarity": "common",
+    "stats": { "hp": 100, "atk": 10, "def": 9, "spd": 5 },
+    "passive": {
+      "id": "thorough",
+      "name": "Thorough",
+      "description": "Recovers 4 HP at the start of each of its turns.",
+      "trigger": "on_turn_start",
+      "effect": { "type": "heal", "amount": 4 }
+    },
+    "activeAbilities": [
+      {
+        "id": "bug_report",
+        "name": "Bug Report",
+        "description": "A pointed hit.",
+        "target": "opponent",
+        "cooldown": 1,
+        "effect": { "type": "damage", "power": 1.4 }
+      },
+      {
+        "id": "regression_test",
+        "name": "Regression Test",
+        "description": "Raises DEF for 2 turns.",
+        "target": "self",
+        "cooldown": 3,
+        "effect": { "type": "stat_modifier", "stat": "def", "amount": 5, "duration": 2 }
+      }
+    ],
+    "weakness": {
+      "id": "edge_case",
+      "name": "Edge Case",
+      "description": "Below half HP, ATK drops by 2.",
+      "trigger": "hp_below_half",
+      "effect": { "type": "stat_modifier", "stat": "atk", "amount": -2, "duration": 0 }
+    },
+    "tags": ["tank"]
+  }
+]
