@@ -3,6 +3,7 @@ import { useGame } from "./store/gameStore.js";
 import Home from "./pages/Home.jsx";
 import Lobby from "./pages/Lobby.jsx";
 import Game from "./pages/Game.jsx";
+import Gallery from "./pages/Gallery.jsx";
 
 function ErrorToast() {
   const error = useGame((s) => s.error);
@@ -36,8 +37,12 @@ function ConnectionBanner() {
   );
 }
 
+// Dev-only design playground at /?gallery
+const isGallery = import.meta.env.DEV && new URLSearchParams(window.location.search).has("gallery");
+
 export default function App() {
   const room = useGame((s) => s.room);
+  if (isGallery) return <Gallery />;
 
   let screen;
   if (!room) screen = <Home />;
