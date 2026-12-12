@@ -160,6 +160,7 @@ export function publicRoom(room) {
     hostId: room.hostId,
     phase: room.phase,
     settings: room.settings,
+    handSizes: RULES.handSizes,
     minPlayers: RULES.players.min,
     maxPlayers: RULES.players.max,
     players: room.players.map((p) => ({ id: p.id, name: p.name, connected: p.connected })),
