@@ -128,3 +128,200 @@
     transition: none;
   }
 }
+
+/* ================= Arena themes ================= */
+:root {
+  --th-display-font: "Press Start 2P", ui-monospace, monospace;
+  --th-bg: #070316;
+  --th-bg-image:
+    radial-gradient(ellipse at 50% -5%, rgb(124 58 237 / 0.4), transparent 62%),
+    linear-gradient(#0b0626, #070316 55%, #13082f);
+  --th-trim: #22d3ee;
+  --th-glow: rgb(34 211 238 / 0.55);
+  --th-hud: rgb(10 6 30 / 0.82);
+  --th-hud-edge: #22d3ee;
+  --th-grid: rgb(244 114 182 / 0.5);
+  --th-scan: 0.16;
+  --th-banner-me: #facc15;
+}
+
+:root[data-theme="egypt"] {
+  --th-display-font: "Cinzel", Georgia, serif;
+  --th-bg: #1a1208;
+  --th-bg-image:
+    radial-gradient(ellipse at 50% -5%, rgb(251 191 36 / 0.3), transparent 62%),
+    linear-gradient(#2b1d0b, #1a1208 58%, #2c1c08);
+  --th-trim: #fbbf24;
+  --th-glow: rgb(251 191 36 / 0.45);
+  --th-hud: rgb(36 22 6 / 0.85);
+  --th-hud-edge: #c8962a;
+  --th-grid: rgb(200 150 42 / 0.35);
+  --th-scan: 0;
+  --th-banner-me: #fde68a;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--th-display-font);
+    letter-spacing: 0.03em;
+  }
+  .neon {
+    color: var(--th-trim);
+    text-shadow:
+      0 0 10px var(--th-glow),
+      0 0 2px currentColor;
+  }
+
+  /* The backdrop for every screen. It is the scroll container, so pages inside it
+     can still use min-h-full to fill the screen. */
+  .arena {
+    position: relative;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--th-bg-image), var(--th-bg);
+  }
+  .arena > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* perspective floor grid */
+  .arena::before {
+    content: "";
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 48vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    background:
+      linear-gradient(var(--th-grid) 1px, transparent 1px) 0 0 / 100% 44px,
+      linear-gradient(90deg, var(--th-grid) 1px, transparent 1px) 0 0 / 64px 100%;
+    transform: perspective(380px) rotateX(62deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(transparent, #000 70%);
+    mask-image: linear-gradient(transparent, #000 70%);
+  }
+  /* CRT scanlines (strength is 0 in the Pharaoh theme) */
+  .arena::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / var(--th-scan)) 2px 3px);
+  }
+
+  .hud {
+    background: var(--th-hud);
+    border: 2px solid var(--th-hud-edge);
+    border-radius: 0.5rem;
+    box-shadow:
+      0 0 14px var(--th-glow),
+      inset 0 0 14px rgb(0 0 0 / 0.55);
+  }
+  .hud-band {
+    height: 5px;
+    opacity: 0.8;
+    background: repeating-linear-gradient(90deg, var(--th-trim) 0 10px, transparent 10px 15px);
+  }
+
+  /* chunky arcade buttons; set the color with style={{ "--b": "#fb923c" }} */
+  .abtn {
+    --b: var(--th-trim);
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    color: #fff;
+    cursor: pointer;
+    border: 2px solid var(--b);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.35)),
+      color-mix(in srgb, var(--b) 38%, #0a0a18);
+    box-shadow:
+      0 4px 0 color-mix(in srgb, var(--b) 50%, #000),
+      0 0 12px color-mix(in srgb, var(--b) 45%, transparent);
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s,
+      filter 0.15s;
+  }
+  .abtn:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
+  .abtn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--b) 50%, #000),
+      0 0 12px color-mix(in srgb, var(--b) 45%, transparent);
+  }
+  .abtn[aria-pressed="true"] {
+    transform: translateY(2px);
+    filter: brightness(1.3);
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .abtn:disabled {
+    cursor: not-allowed;
+    filter: grayscale(1) brightness(0.55);
+    box-shadow: none;
+  }
+
+  /* segmented timer bar */
+  .seg-bar {
+    height: 16px;
+    padding: 2px;
+    border: 2px solid var(--th-hud-edge);
+    border-radius: 4px;
+    background: rgb(0 0 0 / 0.6);
+  }
+  .seg-fill {
+    height: 100%;
+    background: var(--th-trim);
+    box-shadow: 0 0 8px var(--th-glow);
+    transition: width 0.12s linear;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 13px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 13px);
+  }
+  .seg-low {
+    background: var(--color-hplow);
+    animation: blink 0.5s steps(2) infinite;
+  }
+
+  .banner-in {
+    animation: banner-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .banner-me {
+    color: var(--th-banner-me);
+    text-shadow: 0 0 14px currentColor;
+    animation: blink 1s steps(2) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-in,
+  .banner-me,
+  .seg-low {
+    animation: none;
+  }
+}

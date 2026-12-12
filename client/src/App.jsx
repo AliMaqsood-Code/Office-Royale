@@ -51,7 +51,7 @@ export default function App() {
 
   return (
     <>
-      {screen}
+      <div className="arena">{screen}</div>
       <ErrorToast />
       <ConnectionBanner />
     </>

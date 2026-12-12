@@ -122,4 +122,10 @@ export const actions = {
   selectCharacter(instanceId) {
     socket.emit("game:selectCharacter", { instanceId });
   },
+  action(a) {
+    socket.emit("game:action", a);
+  },
+  replaceCharacter(instanceId) {
+    socket.emit("game:replaceCharacter", { instanceId });
+  },
 };

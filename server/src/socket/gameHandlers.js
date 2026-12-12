@@ -23,7 +23,7 @@ function sendHands(io, room) {
 
 function stateView(room) {
   const timeLeftMs = room.deadline ? Math.max(0, room.deadline - Date.now()) : null;
-  return { ...publicState(room.match), timeLeftMs };
+  return { ...publicState(room.match), timeLeftMs, timeTotalMs: room.timerMs ?? null };
 }
 
 function sendState(io, room) {
@@ -44,6 +44,7 @@ function timerKey(match) {
 function startTimer(io, room, key, ms) {
   clearTimeout(room.timer);
   room.deadline = Date.now() + ms;
+  room.timerMs = ms;
   room.timer = setTimeout(() => onTimer(io, room, key), ms);
 }
 
