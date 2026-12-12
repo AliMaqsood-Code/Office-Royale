@@ -1,10 +1,15 @@
 // All tunable numbers live here so balance changes never touch engine logic.
 export const RULES = {
   players: { min: 2, max: 5 },
+  maxSpectators: 20,
   handSizes: [3, 4, 5],
 
   turnTimerMs: 30_000,
   replacementTimerMs: 20_000,
+  selectionTimerMs: 45_000,
+  disconnectedTurnTimerMs: 5_000, // turn timer for a player who is offline
+  reconnectWindowMs: 60_000,      // how long an offline player can come back before forfeiting
+  finishedRoomExpiryMs: 600_000,  // finished rooms are deleted after 10 minutes
 
   minDamage: 1,
   damageMultiplier: 4, // scales all damage; the main pacing knob

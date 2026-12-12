@@ -44,6 +44,7 @@ export function createRoom(socketId, rawName) {
     phase: "lobby",
     settings: { handSize: RULES.handSizes[Math.floor(RULES.handSizes.length / 2)] },
     players: [player],
+    spectators: [],
     match: null,
   };
   rooms.set(room.code, room);
@@ -54,18 +55,27 @@ export function joinRoom(socketId, rawCode, rawName) {
   const code = String(rawCode ?? "").trim().toUpperCase();
   const room = rooms.get(code);
   if (!room) return fail("Room not found. Check the code.");
-  if (room.phase !== "lobby") return fail("That match has already started.");
-  if (room.players.length >= RULES.players.max) return fail("Room is full.");
 
   const name = cleanName(rawName);
   if (!name) return fail(`Enter a name (1-${NAME_MAX} characters).`);
-  if (room.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
-    return fail("That name is already taken in this room.");
+  const taken = [...room.players, ...room.spectators].some(
+    (p) => p.name.toLowerCase() === name.toLowerCase()
+  );
+  if (taken) return fail("That name is already taken in this room.");
+
+  // Players while the lobby has space; spectators otherwise.
+  if (room.phase === "lobby" && room.players.length < RULES.players.max) {
+    const player = newPlayer(socketId, name);
+    room.players.push(player);
+    return { ok: true, role: "player", room, player };
   }
 
-  const player = newPlayer(socketId, name);
-  room.players.push(player);
-  return { ok: true, room, player };
+  if (room.spectators.length >= RULES.maxSpectators) {
+    return fail("This room has too many spectators.");
+  }
+  const spectator = { id: randomUUID(), name, socketId };
+  room.spectators.push(spectator);
+  return { ok: true, role: "spectator", room, spectator };
 }
 
 export function findBySocket(socketId) {
@@ -76,15 +86,24 @@ export function findBySocket(socketId) {
   return null;
 }
 
-// Lobby leave: removes the player, hands over host, deletes empty rooms.
 export function leaveRoom(socketId) {
   const found = findBySocket(socketId);
   if (!found) return { ok: false };
-
   const { room, player } = found;
-  room.players = room.players.filter((p) => p.id !== player.id);
 
+  // During a match the player keeps their seat, marked offline.
+  if (room.phase !== "lobby") {
+    player.connected = false;
+    player.socketId = null;
+    if (room.players.every((p) => !p.connected)) {
+      scheduleCleanup(room, RULES.reconnectWindowMs);
+    }
+    return { ok: true, code: room.code, room, player, closed: false };
+  }
+
+  room.players = room.players.filter((p) => p.id !== player.id);
   if (room.players.length === 0) {
+    clearTimeout(room.timer);
     rooms.delete(room.code);
     return { ok: true, code: room.code, closed: true };
   }
@@ -92,9 +111,36 @@ export function leaveRoom(socketId) {
   return { ok: true, code: room.code, room, closed: false };
 }
 
+// Deletes the room after ms (e.g. everyone left, or the match is long finished).
+export function scheduleCleanup(room, ms) {
+  clearTimeout(room.cleanupTimer);
+  room.cleanupTimer = setTimeout(() => {
+    clearTimeout(room.timer);
+    room.players.forEach((p) => clearTimeout(p.forfeitTimer));
+    rooms.delete(room.code);
+  }, ms);
+}
+
+// Same answer for "no such room" and "wrong token", so codes can't be probed.
+export function reconnect(socketId, rawCode, token) {
+  const code = String(rawCode ?? "").trim().toUpperCase();
+  const room = rooms.get(code);
+  const player =
+    typeof token === "string" ? room?.players.find((p) => p.token === token) : null;
+  if (!room || !player) return fail("Could not rejoin that room. It may have expired.");
+
+  const oldSocketId = player.socketId; // set if the old tab is somehow still connected
+  player.socketId = socketId;
+  player.connected = true;
+  if (room.phase !== "finished") clearTimeout(room.cleanupTimer);
+  return { ok: true, room, player, oldSocketId };
+}
+
 export function updateSettings(socketId, patch) {
   const found = findBySocket(socketId);
-  if (!found) return fail("You're not in a room.");
+  if (!found) {
+    return fail(findSpectator(socketId) ? "Spectators can't change settings." : "You're not in a room.");
+  }
   const { room, player } = found;
 
   if (room.hostId !== player.id) return fail("Only the host can change settings.");
@@ -108,7 +154,6 @@ export function updateSettings(socketId, patch) {
   return { ok: true, room };
 }
 
-// What everyone in the room may see (never includes tokens or socket ids).
 export function publicRoom(room) {
   return {
     code: room.code,
@@ -118,5 +163,23 @@ export function publicRoom(room) {
     minPlayers: RULES.players.min,
     maxPlayers: RULES.players.max,
     players: room.players.map((p) => ({ id: p.id, name: p.name, connected: p.connected })),
+    spectators: room.spectators.map((s) => ({ id: s.id, name: s.name })),
   };
+}
+
+export const getRoom = (code) => rooms.get(code);
+
+export function findSpectator(socketId) {
+  for (const room of rooms.values()) {
+    const spectator = room.spectators.find((s) => s.socketId === socketId);
+    if (spectator) return { room, spectator };
+  }
+  return null;
+}
+
+export function removeSpectator(socketId) {
+  const found = findSpectator(socketId);
+  if (!found) return null;
+  found.room.spectators = found.room.spectators.filter((s) => s.id !== found.spectator.id);
+  return found;
 }

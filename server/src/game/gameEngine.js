@@ -64,13 +64,14 @@ export function selectCharacter(match, playerId, instanceId) {
 
   const player = state.players[playerId];
   if (!player) return fail("Unknown player");
+  if (!player.alive) return fail("You are eliminated");
 
   const card = player.hand.find((c) => c.instanceId === instanceId);
   if (!card) return fail("That card is not in your hand");
 
   player.activeId = instanceId;
 
-  const everyoneReady = Object.values(state.players).every((p) => p.activeId);
+  const everyoneReady = Object.values(state.players).filter((p) => p.alive).every((p) => p.activeId);
   if (everyoneReady) startBattle(match);
 
   return ok({ started: everyoneReady });
@@ -78,7 +79,7 @@ export function selectCharacter(match, playerId, instanceId) {
 
 function startBattle(match) {
   const { state, templates, rng } = match;
-  const ids = Object.keys(state.players);
+  const ids = Object.keys(state.players).filter((id) => state.players[id].alive);
 
   // Shuffle first so SPD ties are broken randomly (sort is stable),
   // then sort by the SPD of each player's chosen starting character.
@@ -269,12 +270,12 @@ export function autoReplace(match, playerId) {
 // ---- Timeouts, AFK and forfeit ----
 
 // Called by the server when the 30s turn timer runs out.
-export function timeoutTurn(match) {
+export function timeoutTurn(match, { countTowardAfk = true } = {}) {
   const { state, rules } = match;
   if (state.phase !== "turn") return fail("No turn in progress");
 
   const player = state.players[state.currentPlayerId];
-  player.timeouts++;
+  if (countTowardAfk) player.timeouts++;
 
   // Too many in a row: forfeit instead of auto-attacking again.
   if (player.timeouts >= rules.forfeitAfterTimeouts) {
@@ -306,5 +307,43 @@ export function runAutoTurns(match) {
     match.state.players[match.state.currentPlayerId].afk
   ) {
     timeoutTurn(match);
+  }
+}
+
+// ---- Leaving for good / coming back ----
+
+// Removes a player whose reconnect window ran out.
+export function forfeitPlayer(match, playerId) {
+  const { state } = match;
+  const player = state.players[playerId];
+  if (!player?.alive || state.phase === "finished") return fail("Nothing to forfeit");
+
+  const wasCurrent = state.currentPlayerId === playerId;
+  eliminate(match, playerId, `${player.name} left the match and forfeits!`);
+  if (checkWinner(match)) return ok();
+
+  if (state.phase === "selecting") {
+    const stillChoosing = Object.values(state.players).some((p) => p.alive && !p.activeId);
+    if (!stillChoosing) startBattle(match);
+  } else if (state.phase === "replacement") {
+    state.waitingReplacement = state.waitingReplacement.filter((id) => id !== playerId);
+    if (state.waitingReplacement.length === 0) {
+      state.phase = "turn";
+      endTurn(match);
+    }
+  } else if (state.phase === "turn" && wasCurrent) {
+    endTurn(match);
+  }
+  return ok();
+}
+
+// A returning player gets full control back.
+export function playerReturned(match, playerId) {
+  const p = match.state.players[playerId];
+  if (!p) return;
+  p.timeouts = 0;
+  if (p.afk) {
+    p.afk = false;
+    addLog(match, `${p.name} is back.`);
   }
 }

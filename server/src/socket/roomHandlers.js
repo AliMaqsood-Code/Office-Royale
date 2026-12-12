@@ -1,21 +1,40 @@
 import {
-  createRoom, joinRoom, leaveRoom, updateSettings, publicRoom,
+  createRoom, joinRoom, leaveRoom, reconnect, updateSettings, publicRoom,
+  getRoom, removeSpectator,
 } from "../rooms/roomManager.js";
+import {
+  handleDisconnect, resumeAfterReconnect, sendSpectatorSnapshot,
+} from "./gameHandlers.js";
 
 export function registerRoomHandlers(io, socket) {
   const sendError = (error) => socket.emit("room:error", { error });
   const broadcast = (room) => io.to(room.code).emit("room:updated", publicRoom(room));
 
+  // The room may have expired while this socket still remembers its code.
+  const alreadyInRoom = () => Boolean(socket.data.roomCode && getRoom(socket.data.roomCode));
+
   function handleLeave() {
+    const code = socket.data.roomCode;
+    socket.data.roomCode = null; // always cleared, even if the room is already gone
+    if (code) socket.leave(code);
+
     const res = leaveRoom(socket.id);
-    if (!res.ok) return;
-    socket.leave(res.code);
-    socket.data.roomCode = null;
-    if (!res.closed) broadcast(res.room);
+    if (!res.ok) {
+      const spec = removeSpectator(socket.id);
+      if (spec) broadcast(spec.room);
+      return;
+    }
+    if (res.closed) {
+      io.to(res.code).emit("room:closed", { reason: "Everyone left the room." });
+      io.in(res.code).socketsLeave(res.code);
+      return;
+    }
+    broadcast(res.room);
+    if (res.room.match) handleDisconnect(io, res.room, res.player);
   }
 
   socket.on("room:create", (payload) => {
-    if (socket.data.roomCode) return sendError("You're already in a room.");
+    if (alreadyInRoom()) return sendError("You're already in a room.");
     const res = createRoom(socket.id, payload?.name);
     if (!res.ok) return sendError(res.error);
 
@@ -29,18 +48,47 @@ export function registerRoomHandlers(io, socket) {
   });
 
   socket.on("room:join", (payload) => {
-    if (socket.data.roomCode) return sendError("You're already in a room.");
+    if (alreadyInRoom()) return sendError("You're already in a room.");
     const res = joinRoom(socket.id, payload?.code, payload?.name);
     if (!res.ok) return sendError(res.error);
 
     socket.data.roomCode = res.room.code;
     socket.join(res.room.code);
+
+    if (res.role === "spectator") {
+      socket.emit("room:spectating", {
+        spectatorId: res.spectator.id,
+        room: publicRoom(res.room),
+      });
+      broadcast(res.room);
+      sendSpectatorSnapshot(socket, res.room);
+      return;
+    }
+
     socket.emit("room:joined", {
       playerId: res.player.id,
       token: res.player.token,
       room: publicRoom(res.room),
     });
     broadcast(res.room);
+  });
+
+  socket.on("room:reconnect", (payload) => {
+    if (alreadyInRoom()) return sendError("You're already in a room.");
+    const res = reconnect(socket.id, payload?.code, payload?.token);
+    if (!res.ok) return sendError(res.error);
+
+    // If an old connection for this player is somehow still open, drop it from the room.
+    if (res.oldSocketId) io.in(res.oldSocketId).socketsLeave(res.room.code);
+
+    socket.data.roomCode = res.room.code;
+    socket.join(res.room.code);
+    socket.emit("room:reconnected", {
+      playerId: res.player.id,
+      room: publicRoom(res.room),
+    });
+    broadcast(res.room);
+    resumeAfterReconnect(io, socket, res.room, res.player);
   });
 
   socket.on("room:leave", handleLeave);
