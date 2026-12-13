@@ -224,6 +224,11 @@ export function registerGameHandlers(io, socket) {
       return sendError(`Need at least ${RULES.players.min} players.`);
     }
 
+    const notReady = room.players.filter((p) => p.id !== room.hostId && !p.ready);
+    if (notReady.length > 0) {
+      return sendError(`Waiting for ${notReady.map((p) => p.name).join(", ")} to get ready.`);
+    }
+
     room.match = createMatch({
       cards,
       players: room.players.map((p) => ({ id: p.id, name: p.name })),

@@ -89,6 +89,8 @@ async function startRoom(a, b) {
   await wait(300);
   sb.emit("room:join", { code: a.code, name: b.name });
   await wait(300);
+  sb.emit("room:setReady", { ready: true });
+  await wait(200);
   sa.emit("room:updateSettings", { handSize: 3 });
   await wait(300);
   sa.emit("game:start");

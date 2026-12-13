@@ -63,6 +63,8 @@ await wait(300);
 const code = alice.code;
 bob.s.emit("room:join", { code, name: "Bob" });
 await wait(300);
+bob.s.emit("room:setReady", { ready: true });
+await wait(200);
 alice.s.emit("room:updateSettings", { handSize: 3 });
 await wait(200);
 alice.s.emit("game:start");

@@ -1,6 +1,6 @@
 import {
   createRoom, joinRoom, leaveRoom, reconnect, updateSettings, publicRoom,
-  getRoom, removeSpectator,
+  getRoom, removeSpectator, setReady,
 } from "../rooms/roomManager.js";
 import {
   handleDisconnect, resumeAfterReconnect, sendSpectatorSnapshot,
@@ -89,6 +89,12 @@ export function registerRoomHandlers(io, socket) {
     });
     broadcast(res.room);
     resumeAfterReconnect(io, socket, res.room, res.player);
+  });
+
+  socket.on("room:setReady", (payload) => {
+    const res = setReady(socket.id, payload?.ready);
+    if (!res.ok) return sendError(res.error);
+    broadcast(res.room);
   });
 
   socket.on("room:leave", handleLeave);

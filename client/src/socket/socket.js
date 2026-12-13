@@ -119,6 +119,9 @@ export const actions = {
   startGame() {
     socket.emit("game:start");
   },
+  setReady(ready) {
+    socket.emit("room:setReady", { ready });
+  },
   selectCharacter(instanceId) {
     socket.emit("game:selectCharacter", { instanceId });
   },

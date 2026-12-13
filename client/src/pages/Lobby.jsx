@@ -2,7 +2,16 @@ import { useState } from "react";
 import { useGame } from "../store/gameStore.js";
 import { actions } from "../socket/socket.js";
 
-const small = "rounded-md bg-slate-800 px-3 py-1 text-slate-200 transition hover:bg-slate-700";
+function Tag({ className, children }) {
+  return (
+    <span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold tracking-wide ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+const smallBtn =
+  "rounded-lg border-2 border-[#c9a56a] bg-white px-3 py-1 text-sm font-bold text-[#6b3f12] transition hover:bg-[#fff3d6]";
 
 export default function Lobby() {
   const room = useGame((s) => s.room);
@@ -10,9 +19,18 @@ export default function Lobby() {
   const role = useGame((s) => s.role);
   const [copied, setCopied] = useState(null);
 
-  const isHost = role === "player" && room.hostId === myId;
+  const isPlayer = role === "player";
+  const me = room.players.find((p) => p.id === myId);
+  const isHost = isPlayer && room.hostId === myId;
   const enough = room.players.length >= room.minPlayers;
+  const notReady = room.players.filter((p) => !p.ready);
+  const canStart = isHost && enough && notReady.length === 0;
+  const openSeats = room.maxPlayers - room.players.length;
   const inviteLink = `${window.location.origin}/?room=${room.code}`;
+
+  let startNote = `All players ready (${room.players.length}/${room.players.length})`;
+  if (!enough) startNote = `Need at least ${room.minPlayers} players`;
+  else if (notReady.length > 0) startNote = `Waiting for ${notReady.map((p) => p.name).join(", ")}`;
 
   async function copy(text, what) {
     try {
@@ -20,105 +38,137 @@ export default function Lobby() {
       setCopied(what);
       setTimeout(() => setCopied(null), 1500);
     } catch {
-      // clipboard blocked: nothing to do, the code is on screen anyway
+      // clipboard blocked: the code is on screen anyway
     }
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col gap-6 p-6">
-      <header className="text-center">
-        <p className="text-sm text-slate-400">Room code</p>
-        <div className="mt-1 font-mono text-5xl font-bold tracking-[0.3em]">{room.code}</div>
-        <div className="mt-3 flex justify-center gap-2 text-sm">
-          <button onClick={() => copy(room.code, "code")} className={small}>
-            {copied === "code" ? "Copied!" : "Copy code"}
-          </button>
-          <button onClick={() => copy(inviteLink, "link")} className={small}>
-            {copied === "link" ? "Copied!" : "Copy invite link"}
-          </button>
+    <div className="mx-auto flex min-h-full max-w-md flex-col justify-center p-4">
+      <div className="paper p-5">
+        <div className="text-center">
+          <div className="text-xs font-extrabold tracking-widest text-[#9a7a52]">ROOM CODE</div>
+          <div className="display-font text-5xl tracking-[0.25em] text-[#6b3f12]">{room.code}</div>
+          <div className="mt-2 flex justify-center gap-2">
+            <button type="button" className={smallBtn} onClick={() => copy(room.code, "code")}>
+              {copied === "code" ? "Copied!" : "Copy code"}
+            </button>
+            <button type="button" className={smallBtn} onClick={() => copy(inviteLink, "link")}>
+              {copied === "link" ? "Copied!" : "Copy invite link"}
+            </button>
+          </div>
         </div>
-      </header>
 
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-300">
-          Players ({room.players.length}/{room.maxPlayers})
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {room.players.map((p) => (
+        <div className="mb-2 mt-5 flex items-baseline justify-between">
+          <h2 className="display-font text-lg text-[#6b3f12]">Players</h2>
+          <span className="text-sm font-extrabold text-[#9a7a52]">
+            {room.players.length} / {room.maxPlayers}
+          </span>
+        </div>
+
+        <ol className="space-y-2">
+          {room.players.map((p, i) => (
             <li
               key={p.id}
-              className="flex items-center justify-between rounded-lg bg-slate-800 px-4 py-2"
-            >
-              <span className="flex items-center gap-2">
-                <span
-                  className={`h-2 w-2 rounded-full ${p.connected ? "bg-emerald-400" : "bg-slate-500"}`}
-                />
-                {p.name}
-                {p.id === myId && <span className="text-xs text-slate-400">(you)</span>}
-              </span>
-              {p.id === room.hostId && (
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">
-                  Host
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {room.spectators.length > 0 && (
-          <p className="mt-2 text-xs text-slate-500">{room.spectators.length} watching</p>
-        )}
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-300">Cards per player</h2>
-        <div className="flex gap-2">
-          {room.handSizes.map((n) => (
-            <button
-              key={n}
-              disabled={!isHost}
-              onClick={() => actions.updateSettings(n)}
-              className={`flex-1 rounded-lg px-4 py-2 font-semibold transition disabled:cursor-default ${
-                room.settings.handSize === n
-                  ? "bg-indigo-600"
-                  : "bg-slate-800 hover:bg-slate-700 disabled:hover:bg-slate-800"
+              className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2 ${
+                p.id === myId ? "border-[#e08a00] bg-[#fff3d6]" : "border-[#d9bf8c] bg-[#fffdf5]"
               }`}
             >
-              {n}
-            </button>
+              <span className="display-font w-5 text-lg text-[#9a7a52]">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate text-base font-extrabold">{p.name}</span>
+              {p.id === room.hostId && <Tag className="bg-[#f6c445] text-[#5b3a05]">HOST</Tag>}
+              {p.id === myId && <Tag className="bg-[#8a5a2b] text-white">YOU</Tag>}
+              <Tag className={p.ready ? "bg-[#2e9e4f] text-white" : "bg-[#d9cdb0] text-[#7a6a4a]"}>
+                {p.ready ? "READY" : "NOT READY"}
+              </Tag>
+            </li>
           ))}
-        </div>
-        {!isHost && <p className="mt-1 text-xs text-slate-500">Only the host can change this.</p>}
-      </section>
+          {Array.from({ length: openSeats }, (_, i) => (
+            <li
+              key={`open-${i}`}
+              className="flex items-center gap-3 rounded-xl border-2 border-dashed border-[#d9bf8c] px-3 py-2 text-sm font-bold text-[#b99d6c]"
+            >
+              <span className="display-font w-5 text-lg">{room.players.length + i + 1}</span>
+              Open seat
+            </li>
+          ))}
+        </ol>
+        {room.spectators.length > 0 && (
+          <p className="mt-2 text-xs font-bold text-[#9a7a52]">{room.spectators.length} watching</p>
+        )}
 
-      {isHost ? (
-        <div className="flex flex-col gap-2">
-          <button
-            onClick={() => actions.startGame()}
-            disabled={!enough}
-            className="rounded-lg bg-emerald-600 px-4 py-3 font-semibold transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Start match
-          </button>
-          {!enough && (
-            <p className="text-center text-xs text-slate-500">
-              Waiting for at least {room.minPlayers} players...
+        <h2 className="display-font mb-2 mt-5 text-lg text-[#6b3f12]">Cards per hand</h2>
+        <div className="flex gap-2">
+          {room.handSizes.map((n) => {
+            const on = room.settings.handSize === n;
+            return (
+              <button
+                key={n}
+                type="button"
+                disabled={!isHost}
+                onClick={() => actions.updateSettings(n)}
+                className={`display-font flex-1 rounded-xl border-[3px] py-2 text-2xl transition disabled:cursor-default ${
+                  on
+                    ? "border-[#1b4f99] bg-[#2f7fe0] text-white"
+                    : "border-[#c9a56a] bg-[#f3e6c3] text-[#8a6a3c] enabled:hover:bg-[#fff3d6]"
+                }`}
+              >
+                {n}
+              </button>
+            );
+          })}
+        </div>
+        {!isHost && (
+          <p className="mt-1 text-xs font-bold text-[#9a7a52]">Only the host can change this.</p>
+        )}
+
+        <div className="mt-5 space-y-2">
+          {isHost && (
+            <>
+              <button
+                type="button"
+                className="chunk"
+                style={{ "--bc": "#f0a800" }}
+                disabled={!canStart}
+                onClick={() => actions.startGame()}
+              >
+                START GAME
+                <small>{startNote}</small>
+              </button>
+            </>
+          )}
+
+          {isPlayer && !isHost && (
+            <>
+              <button
+                type="button"
+                className="chunk"
+                style={{ "--bc": me?.ready ? "#7b8794" : "#2e9e4f" }}
+                onClick={() => actions.setReady(!me?.ready)}
+              >
+                {me?.ready ? "READY!" : "I'M READY"}
+                <small>{me?.ready ? "Tap to undo" : "Tell the host you're set"}</small>
+              </button>
+              <p className="text-center text-sm font-bold text-[#7a5a35]">
+                Waiting for the host to start...
+              </p>
+            </>
+          )}
+
+          {!isPlayer && (
+            <p className="text-center text-sm font-bold text-[#7a5a35]">
+              You're watching. The match shows up here when it starts.
             </p>
           )}
         </div>
-      ) : (
-        <p className="text-center text-sm text-slate-400">
-          {role === "spectator"
-            ? "You're watching. The match will appear here when it starts."
-            : "Waiting for the host to start..."}
-        </p>
-      )}
 
-      <button
-        onClick={() => actions.leaveRoom()}
-        className="text-sm text-slate-400 transition hover:text-slate-200"
-      >
-        Leave room
-      </button>
+        <button
+          type="button"
+          onClick={() => actions.leaveRoom()}
+          className="mt-4 block w-full text-center text-sm font-bold text-[#9a7a52] underline"
+        >
+          Leave room
+        </button>
+      </div>
     </div>
   );
 }

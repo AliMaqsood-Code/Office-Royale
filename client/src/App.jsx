@@ -45,13 +45,17 @@ export default function App() {
   if (isGallery) return <Gallery />;
 
   let screen;
+  let shell = "scene"; // home and lobby sit on the breakroom table
   if (!room) screen = <Home />;
   else if (room.phase === "lobby") screen = <Lobby />;
-  else screen = <Game />;
+  else {
+    screen = <Game />;
+    shell = "arena"; // the match screens keep their current look for now
+  }
 
   return (
     <>
-      <div className="arena">{screen}</div>
+      <div className={shell}>{screen}</div>
       <ErrorToast />
       <ConnectionBanner />
     </>

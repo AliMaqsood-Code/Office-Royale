@@ -30,6 +30,7 @@ function newPlayer(socketId, name) {
     name,
     socketId,
     connected: true,
+    ready: false,
   };
 }
 
@@ -163,7 +164,12 @@ export function publicRoom(room) {
     handSizes: RULES.handSizes,
     minPlayers: RULES.players.min,
     maxPlayers: RULES.players.max,
-    players: room.players.map((p) => ({ id: p.id, name: p.name, connected: p.connected })),
+    players: room.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      connected: p.connected,
+      ready: p.id === room.hostId || Boolean(p.ready), // the host always counts as ready
+    })),
     spectators: room.spectators.map((s) => ({ id: s.id, name: s.name })),
   };
 }
@@ -183,4 +189,17 @@ export function removeSpectator(socketId) {
   if (!found) return null;
   found.room.spectators = found.room.spectators.filter((s) => s.id !== found.spectator.id);
   return found;
+}
+
+export function setReady(socketId, ready) {
+  const found = findBySocket(socketId);
+  if (!found) {
+    return fail(findSpectator(socketId) ? "Spectators can't do that." : "You're not in a room.");
+  }
+  const { room, player } = found;
+  if (room.phase !== "lobby") return fail("The match has already started.");
+  if (room.hostId === player.id) return fail("The host is always ready.");
+
+  player.ready = ready === true;
+  return { ok: true, room };
 }
