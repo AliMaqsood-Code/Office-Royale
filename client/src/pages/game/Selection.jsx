@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useGame } from "../../store/gameStore.js";
 import { actions } from "../../socket/socket.js";
+import { partnerAlive } from "../../lib/synergy.js";
 import HudBar from "../../components/arena/HudBar.jsx";
 import CountdownBar from "../../components/arena/CountdownBar.jsx";
-import CardFull from "../../components/cards/CardFull.jsx";
+import CardCompact from "../../components/cards/CardCompact.jsx";
+import CardSelected from "../../components/cards/CardSelected.jsx";
 import CardDetail from "../../components/cards/CardDetail.jsx";
 
 export default function Selection() {
@@ -15,6 +17,7 @@ export default function Selection() {
 
   const choosing = role === "player" && Boolean(hand);
   const picked = hand?.activeId ?? null;
+  const pickedCard = hand?.cards.find((c) => c.instanceId === picked) ?? null;
 
   return (
     <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-4 pb-8">
@@ -46,24 +49,41 @@ export default function Selection() {
       </div>
 
       {choosing && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] justify-items-center gap-5 px-3">
-          {hand.cards.map((c) => (
-            <CardFull
-              key={c.instanceId}
-              template={catalog[c.templateId]}
-              instance={c}
-              selected={picked === c.instanceId}
-              onClick={() => actions.selectCharacter(c.instanceId)}
-              onInspect={() => setDetail(c)}
-            />
-          ))}
-        </div>
+        <>
+          <div className="mx-auto flex w-full max-w-md justify-center px-3">
+            {pickedCard ? (
+              <CardSelected
+                template={catalog[pickedCard.templateId]}
+                instance={pickedCard}
+                onInspect={() => setDetail(pickedCard)}
+              />
+            ) : (
+              <div className="hud grid h-40 w-full place-items-center px-4 text-center text-sm text-dim">
+                Your pick shows up here
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-4 px-3">
+            {hand.cards.map((c) => (
+              <CardCompact
+                key={c.instanceId}
+                template={catalog[c.templateId]}
+                instance={c}
+                selected={picked === c.instanceId}
+                onClick={() => actions.selectCharacter(c.instanceId)}
+                onInspect={() => setDetail(c)}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {detail && (
         <CardDetail
           template={catalog[detail.templateId]}
           instance={detail}
+          partnerAlive={partnerAlive(catalog, hand, detail)}
           onClose={() => setDetail(null)}
         />
       )}

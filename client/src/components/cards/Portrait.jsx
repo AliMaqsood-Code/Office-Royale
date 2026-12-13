@@ -48,7 +48,7 @@ export default function Portrait({ template, className = "" }) {
             failed.add(src);
             setTick((n) => n + 1);
           }}
-          className="pixelated absolute inset-0 h-full w-full object-contain"
+          className={`absolute inset-0 h-full w-full object-cover ${template.pixelArt ? "pixelated" : ""}`}
         />
       ) : template ? (
         <div className="absolute inset-0 flex items-center justify-center text-[42cqw] font-extrabold leading-none text-white/90 [text-shadow:0_4px_0_rgb(0_0_0/0.25)]">

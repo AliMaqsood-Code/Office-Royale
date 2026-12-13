@@ -447,3 +447,181 @@
     filter: grayscale(0.85) brightness(0.9);
   }
 }
+
+/* ================= Card skins ================= */
+:root {
+  /* Breakroom (default) */
+  --cd-bg1: #fffaea;
+  --cd-bg2: #f3e4bd;
+  --cd-edge: #8a5a2b;
+  --cd-inner: transparent;
+  --cd-ink: #3b2a17;
+  --cd-dim: #7a5a35;
+  --cd-panel: #ecd9a8;
+  --cd-badge: #e08a00;
+  --cd-badge-ink: #ffffff;
+  --cd-shadow: rgb(60 30 5 / 0.35);
+  --cd-name-font: "Lilita One", system-ui, sans-serif;
+  --cd-name-case: none;
+  --cd-name-track: 0.02em;
+}
+:root[data-cards="warroom"] {
+  --cd-bg1: #1b2f57;
+  --cd-bg2: #0e1a36;
+  --cd-edge: #c8a24a;
+  --cd-inner: rgb(200 162 74 / 0.5);
+  --cd-ink: #e8edf7;
+  --cd-dim: #9db0cf;
+  --cd-panel: #25396b;
+  --cd-badge: #c8a24a;
+  --cd-badge-ink: #1a1405;
+  --cd-shadow: rgb(0 0 0 / 0.6);
+  --cd-name-font: "Nunito", system-ui, sans-serif;
+  --cd-name-case: uppercase;
+  --cd-name-track: 0.06em;
+}
+:root[data-cards="guild"] {
+  --cd-bg1: #f3e2b8;
+  --cd-bg2: #dcc084;
+  --cd-edge: #6e421a;
+  --cd-inner: rgb(110 66 26 / 0.45);
+  --cd-ink: #3a2410;
+  --cd-dim: #6f5330;
+  --cd-panel: #cfae6c;
+  --cd-badge: #8f1d1d;
+  --cd-badge-ink: #fdeccc;
+  --cd-shadow: rgb(40 20 5 / 0.5);
+  --cd-name-font: "Cinzel", Georgia, serif;
+  --cd-name-case: none;
+  --cd-name-track: 0.02em;
+}
+
+@keyframes card-pulse {
+  from {
+    box-shadow:
+      0 4px 0 var(--cd-shadow),
+      0 0 0 0 rgb(47 127 224 / 0);
+  }
+  to {
+    box-shadow:
+      0 4px 0 var(--cd-shadow),
+      0 0 18px 5px rgb(47 127 224 / 0.75);
+  }
+}
+
+@layer components {
+  .ccard {
+    --rar: #8a97a8;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--cd-ink);
+    background: linear-gradient(var(--cd-bg1), var(--cd-bg2));
+    border: 3px solid var(--cd-edge);
+    border-radius: 0.9rem;
+    box-shadow:
+      0 4px 0 var(--cd-shadow),
+      0 10px 16px rgb(0 0 0 / 0.25),
+      inset 0 0 0 2px var(--cd-inner);
+  }
+  /* rarity strip */
+  .ccard::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: var(--rar);
+    z-index: 2;
+  }
+  .ccard[data-ring="pick"],
+  .ccard[data-ring="turn"] {
+    outline: 4px solid #2f7fe0;
+    outline-offset: 3px;
+  }
+  .ccard[data-ring="target"] {
+    outline: 4px solid #f97316;
+    outline-offset: 3px;
+  }
+  .ccard-hover {
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .ccard-hover:hover {
+    transform: translateY(-4px);
+  }
+  .ccard-hover:focus-visible {
+    outline: 4px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .card-pulse {
+    animation: card-pulse 1.1s ease-in-out infinite alternate;
+  }
+
+  .cd-name {
+    font-family: var(--cd-name-font);
+    text-transform: var(--cd-name-case);
+    letter-spacing: var(--cd-name-track);
+  }
+  .cd-dim {
+    color: var(--cd-dim);
+  }
+  .cd-frame {
+    border: 2px solid var(--cd-edge);
+  }
+  .cd-chip {
+    background: var(--cd-panel);
+    border-radius: 0.5rem;
+  }
+
+  .cost-badge {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    flex-shrink: 0;
+    font-family: var(--cd-name-font);
+    font-size: 0.95rem;
+    line-height: 1;
+    color: var(--cd-badge-ink);
+    background: var(--cd-badge);
+    border: 2px solid var(--cd-edge);
+    border-radius: 9999px;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+  }
+  .cost-badge-sm {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.75rem;
+  }
+
+  /* the little "i" button that opens the detail panel */
+  .cd-i {
+    position: absolute;
+    right: 0.4rem;
+    top: 0.45rem;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    font: 800 0.75rem "Nunito", system-ui, sans-serif;
+    color: var(--cd-ink);
+    cursor: pointer;
+    background: var(--cd-panel);
+    border: 2px solid var(--cd-edge);
+    border-radius: 9999px;
+  }
+  .cd-i:hover {
+    filter: brightness(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-pulse {
+    animation: none;
+  }
+  .ccard-hover {
+    transition: none;
+  }
+}

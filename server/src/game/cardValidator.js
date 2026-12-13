@@ -27,6 +27,7 @@ export function validateCards(cards) {
     }
   };
 
+  const groups = new Set(cards.map((c) => c.characterGroupId).filter(Boolean));
   for (const card of cards) {
     const id = card.id ?? "(no id)";
 
@@ -66,6 +67,49 @@ export function validateCards(cards) {
         errors.push(`${id}: weakness has bad trigger "${card.weakness.trigger}"`);
       }
       checkEffect(`${id} weakness`, card.weakness.effect);
+    }
+
+    // ---- optional display fields ----
+    if (card.cost !== undefined && !(Number.isInteger(card.cost) && card.cost >= 0 && card.cost <= 9)) {
+      errors.push(`${id}: cost must be a whole number from 0 to 9`);
+    }
+    for (const key of ["quote", "role"]) {
+      if (card[key] !== undefined && (typeof card[key] !== "string" || card[key].length > 120)) {
+        errors.push(`${id}: ${key} must be text (max 120 characters)`);
+      }
+    }
+    if (card.attributes !== undefined) {
+      if (!Array.isArray(card.attributes) || card.attributes.length > 3) {
+        errors.push(`${id}: attributes must be a list of at most 3`);
+      } else {
+        for (const a of card.attributes) {
+          const okName = typeof a?.name === "string" && a.name.length > 0 && a.name.length <= 24;
+          const okValue = typeof a?.value === "number" && a.value >= 0 && a.value <= 10;
+          if (!okName || !okValue) {
+            errors.push(`${id}: each attribute needs a name (1-24 characters) and a value from 0 to 10`);
+          }
+        }
+      }
+    }
+
+    // ---- synergy ----
+    if (card.synergy !== undefined) {
+      const s = card.synergy;
+      const e = s?.effect;
+      if (!groups.has(s?.with)) {
+        errors.push(`${id}: synergy.with must be an existing characterGroupId`);
+      }
+      if (typeof s?.description !== "string" || !s.description) {
+        errors.push(`${id}: synergy needs a description`);
+      }
+      if (
+        e?.type !== "stat_modifier" ||
+        !["atk", "def", "spd"].includes(e.stat) ||
+        typeof e.amount !== "number" ||
+        e.amount === 0
+      ) {
+        errors.push(`${id}: synergy effect must be a stat_modifier on atk, def or spd with a non-zero amount`);
+      }
     }
   }
 

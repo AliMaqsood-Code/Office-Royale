@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { useGame } from "../../store/gameStore.js";
 import { actions } from "../../socket/socket.js";
+import { partnerAlive } from "../../lib/synergy.js";
 import HudBar from "../../components/arena/HudBar.jsx";
 import CountdownBar from "../../components/arena/CountdownBar.jsx";
 import TurnBanner from "../../components/arena/TurnBanner.jsx";
 import LogPanel from "../../components/arena/LogPanel.jsx";
 import ActionBar from "../../components/arena/ActionBar.jsx";
 import CardField from "../../components/cards/CardField.jsx";
-import CardMini from "../../components/cards/CardMini.jsx";
+import CardCompact from "../../components/cards/CardCompact.jsx";
+import CardSelected from "../../components/cards/CardSelected.jsx";
 import CardDetail from "../../components/cards/CardDetail.jsx";
 
-// A player's active card, plus a small "i" button to inspect it.
-function Fighter({ player, catalog, cardsTotal, isTurn, isMe, targetable, onTarget, onInspect }) {
+// An opponent's active card, plus a small "i" button to inspect it.
+function Fighter({ player, catalog, cardsTotal, isTurn, targetable, onTarget, onInspect }) {
   const active = player.active;
   const template = active ? catalog[active.templateId] : null;
 
@@ -30,7 +32,6 @@ function Fighter({ player, catalog, cardsTotal, isTurn, isMe, targetable, onTarg
         }}
         cardsTotal={cardsTotal}
         isTurn={isTurn}
-        isMe={isMe}
         targetable={targetable}
         onClick={onTarget}
       />
@@ -39,7 +40,7 @@ function Fighter({ player, catalog, cardsTotal, isTurn, isMe, targetable, onTarg
           type="button"
           aria-label={`${player.name} card details`}
           onClick={onInspect}
-          className="absolute right-1.5 top-1 z-10 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-[10px] font-extrabold hover:bg-black/80"
+          className="cd-i"
         >
           i
         </button>
@@ -119,15 +120,16 @@ export default function Battle() {
 
       {/* me: my active card and my moves */}
       {me && (
-        <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-4 px-3 sm:flex-row sm:items-start sm:justify-center">
-          <Fighter
-            player={me}
-            catalog={catalog}
-            cardsTotal={cardsTotal}
-            isMe
-            isTurn={match.phase === "turn" && match.currentPlayerId === myId}
-            onInspect={() => me.active && setDetailId(me.active.instanceId)}
-          />
+        <section className="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-3">
+          {me.active && (
+            <CardSelected
+              template={catalog[me.active.templateId]}
+              instance={me.active}
+              defending={me.defending}
+              isTurn={match.phase === "turn" && match.currentPlayerId === myId}
+              onInspect={() => setDetailId(me.active.instanceId)}
+            />
+          )}
           {me.alive && me.active && !finished ? (
             <ActionBar
               me={me}
@@ -139,9 +141,9 @@ export default function Battle() {
               onInspect={() => setDetailId(me.active.instanceId)}
             />
           ) : (
-            <p className="max-w-xs text-sm text-dim">
-              {me.alive ? "" : "You were knocked out. Stay and watch how it ends."}
-            </p>
+            !me.alive && (
+              <p className="max-w-xs text-sm text-dim">You were knocked out. Stay and watch how it ends.</p>
+            )
           )}
         </section>
       )}
@@ -150,7 +152,7 @@ export default function Battle() {
       {isPlayer && hand && !finished && (
         <section className="px-3">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="font-display text-[10px] text-white/70">BENCH</h2>
+            <h2 className="font-display text-[10px] text-white/70">YOUR HAND</h2>
             <span className="text-[11px] text-dim">
               {needReplacement
                 ? "Tap a fighter to send in"
@@ -161,8 +163,9 @@ export default function Battle() {
           </div>
           <div className="flex flex-wrap gap-3">
             {hand.cards.map((c) => (
-              <CardMini
+              <CardCompact
                 key={c.instanceId}
+                size="sm"
                 template={catalog[c.templateId]}
                 instance={c}
                 active={c.instanceId === hand.activeId}
@@ -197,6 +200,7 @@ export default function Battle() {
         <CardDetail
           template={catalog[detail.templateId]}
           instance={detail}
+          partnerAlive={partnerAlive(catalog, hand, detail)}
           onClose={() => setDetailId(null)}
         />
       )}

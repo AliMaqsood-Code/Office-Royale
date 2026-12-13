@@ -14,6 +14,7 @@ export const RULES = {
   minDamage: 1,
   damageMultiplier: 4, // scales all damage; the main pacing knob
   defenseK: 30,        // damage = ATK * power * K / (K + DEF); null = old ATK - DEF formula
+  synergyEnabled: true, // set false to turn card synergies off (useful for balance tests)
 
   defend: {
     damageMultiplier: 0.5, // incoming damage is halved

@@ -83,7 +83,7 @@ function startBattle(match) {
 
   // Shuffle first so SPD ties are broken randomly (sort is stable),
   // then sort by the SPD of each player's chosen starting character.
-  const spdOf = (id) => getStat(templates, getActive(match, id), "spd");
+  const spdOf = (id) => getStat(match, getActive(match, id), "spd");
   state.order = rng.shuffle(ids).sort((a, b) => spdOf(b) - spdOf(a));
 
   state.phase = "turn";

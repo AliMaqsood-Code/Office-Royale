@@ -19,8 +19,8 @@ function suddenDeathBonus(match) {
 
 export function calcDamage(match, attacker, defender, defenderPlayer, power = 1) {
   const { templates, rules } = match;
-  const atk = getStat(templates, attacker, "atk");
-  const def = getStat(templates, defender, "def");
+  const atk = getStat(match, attacker, "atk");
+  const def = getStat(match, defender, "def");
   const mult = rules.damageMultiplier ?? 1;
 
   let base;
