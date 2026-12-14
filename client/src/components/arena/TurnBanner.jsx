@@ -1,4 +1,4 @@
-// The big announcement in the middle: whose turn it is (it flashes when it's yours).
+// The announcement above the table: whose turn it is (it flashes when it's yours).
 export default function TurnBanner({ match, myId }) {
   const byId = Object.fromEntries(match.players.map((p) => [p.id, p]));
   let text = "";
@@ -23,10 +23,14 @@ export default function TurnBanner({ match, myId }) {
   const key = `${match.phase}:${match.round}:${match.currentPlayerId}:${match.waitingReplacement.join(",")}`;
 
   return (
-    <div key={key} className="banner-in text-center">
-      <div className="font-display text-[10px] text-white/60">ROUND {match.round}</div>
-      <div className={`font-display text-base sm:text-2xl ${mine ? "banner-me" : "neon"}`}>{text}</div>
-      {sub && <div className="mt-1 text-xs text-dim">{sub}</div>}
+    <div key={key} className="banner-in mx-auto w-fit max-w-full">
+      <div className="tag-paper px-5 py-1.5 text-center">
+        <div className="text-[10px] font-extrabold tracking-widest text-[#9a7a52]">ROUND {match.round}</div>
+        <div className={`display-font text-xl sm:text-2xl ${mine ? "turn-mine" : "text-[#4a2f14]"}`}>
+          {text}
+        </div>
+        {sub && <div className="text-xs font-bold text-[#7a5a35]">{sub}</div>}
+      </div>
     </div>
   );
 }

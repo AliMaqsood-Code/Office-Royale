@@ -12,13 +12,34 @@ import CardCompact from "../../components/cards/CardCompact.jsx";
 import CardSelected from "../../components/cards/CardSelected.jsx";
 import CardDetail from "../../components/cards/CardDetail.jsx";
 
+// Where each opponent sits at the table on wide screens (a 3 column, 2 row grid with the
+// VS badge in the middle of row 2). On phones everyone just flows two per row.
+const SEATS = {
+  1: ["sm:col-start-2 sm:row-start-1"],
+  2: ["sm:col-start-1 sm:row-start-1", "sm:col-start-3 sm:row-start-1"],
+  3: ["sm:col-start-1 sm:row-start-2", "sm:col-start-2 sm:row-start-1", "sm:col-start-3 sm:row-start-2"],
+  4: [
+    "sm:col-start-1 sm:row-start-1",
+    "sm:col-start-3 sm:row-start-1",
+    "sm:col-start-1 sm:row-start-2",
+    "sm:col-start-3 sm:row-start-2",
+  ],
+  5: [
+    "sm:col-start-1 sm:row-start-1",
+    "sm:col-start-2 sm:row-start-1",
+    "sm:col-start-3 sm:row-start-1",
+    "sm:col-start-1 sm:row-start-2",
+    "sm:col-start-3 sm:row-start-2",
+  ],
+};
+
 // An opponent's active card, plus a small "i" button to inspect it.
-function Fighter({ player, catalog, cardsTotal, isTurn, targetable, onTarget, onInspect }) {
+function Fighter({ seat, player, catalog, cardsTotal, isTurn, targetable, onTarget, onInspect }) {
   const active = player.active;
   const template = active ? catalog[active.templateId] : null;
 
   return (
-    <div className="relative w-[calc(50%-0.5rem)] sm:w-52">
+    <div className={`relative w-full max-w-[13.5rem] ${seat}`}>
       <CardField
         template={template}
         instance={active}
@@ -69,6 +90,7 @@ export default function Battle() {
   const isPlayer = role === "player";
   const me = isPlayer ? match.players.find((p) => p.id === myId) : null;
   const others = match.players.filter((p) => p.id !== myId); // spectators see everyone
+  const seats = SEATS[others.length] ?? [];
   const targets = others.filter((p) => p.alive && p.active?.alive);
   const cardsTotal = room?.settings.handSize ?? 0;
 
@@ -77,6 +99,7 @@ export default function Battle() {
   );
   const needReplacement = isPlayer && match.phase === "replacement" && match.waitingReplacement.includes(myId);
   const benchLive = myTurn || needReplacement;
+  const finished = match.phase === "finished";
 
   function chooseTarget(p) {
     if (!pending) return;
@@ -91,10 +114,9 @@ export default function Battle() {
 
   const allCards = [...match.players.map((p) => p.active).filter(Boolean), ...(hand?.cards ?? [])];
   const detail = detailId ? allCards.find((c) => c.instanceId === detailId) : null;
-  const finished = match.phase === "finished";
 
   return (
-    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-4 pb-6">
+    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-3 pb-6">
       <HudBar />
 
       <div className="space-y-2 px-3">
@@ -102,25 +124,33 @@ export default function Battle() {
         <CountdownBar match={match} />
       </div>
 
-      {/* opponents (or everyone, when spectating) */}
-      <section className="flex flex-wrap justify-center gap-4 px-3">
-        {others.map((p) => (
-          <Fighter
-            key={p.id}
-            player={p}
-            catalog={catalog}
-            cardsTotal={cardsTotal}
-            isTurn={match.phase === "turn" && match.currentPlayerId === p.id}
-            targetable={Boolean(pending) && p.alive && Boolean(p.active?.alive)}
-            onTarget={() => chooseTarget(p)}
-            onInspect={() => p.active && setDetailId(p.active.instanceId)}
-          />
-        ))}
+      {/* the table: opponents seated around it (or everyone, when spectating) */}
+      <section className="px-2">
+        <div className="table-top p-3 sm:p-5">
+          <div className="grid grid-cols-2 items-center justify-items-center gap-3 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-5">
+            {others.map((p, i) => (
+              <Fighter
+                key={p.id}
+                seat={seats[i] ?? ""}
+                player={p}
+                catalog={catalog}
+                cardsTotal={cardsTotal}
+                isTurn={match.phase === "turn" && match.currentPlayerId === p.id}
+                targetable={Boolean(pending) && p.alive && Boolean(p.active?.alive)}
+                onTarget={() => chooseTarget(p)}
+                onInspect={() => p.active && setDetailId(p.active.instanceId)}
+              />
+            ))}
+            <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+              <div className="vs-badge">VS</div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* me: my active card and my moves */}
       {me && (
-        <section className="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-3">
+        <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-3 lg:flex-row lg:items-start lg:justify-center">
           {me.active && (
             <CardSelected
               template={catalog[me.active.templateId]}
@@ -142,18 +172,20 @@ export default function Battle() {
             />
           ) : (
             !me.alive && (
-              <p className="max-w-xs text-sm text-dim">You were knocked out. Stay and watch how it ends.</p>
+              <p className="on-wood max-w-xs text-sm font-bold">
+                You were knocked out. Stay and watch how it ends.
+              </p>
             )
           )}
         </section>
       )}
 
-      {/* my bench: tap to switch (uses your turn) or to send in a replacement */}
+      {/* my hand: tap to switch (uses your turn) or to send in a replacement */}
       {isPlayer && hand && !finished && (
         <section className="px-3">
-          <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="font-display text-[10px] text-white/70">YOUR HAND</h2>
-            <span className="text-[11px] text-dim">
+          <div className="mb-1 flex items-baseline justify-between">
+            <h2 className="display-font on-wood text-sm tracking-wide">YOUR HAND</h2>
+            <span className="on-wood text-[11px] font-bold">
               {needReplacement
                 ? "Tap a fighter to send in"
                 : myTurn
@@ -178,16 +210,17 @@ export default function Battle() {
       )}
 
       {finished && (
-        <div className="hud mx-3 p-4 text-center">
-          <div className="neon font-display text-xl sm:text-3xl">
+        <div className="paper mx-3 p-4 text-center">
+          <div className="display-font text-3xl text-[#b45309]">
             {!result ? "..." : result.winner === "draw" ? "DRAW!" : `${result.winnerName} WINS!`}
           </div>
           <button
             type="button"
             onClick={() => actions.leaveRoom()}
-            className="abtn mx-auto mt-4 w-auto justify-center"
+            className="chunk mx-auto mt-4 max-w-xs"
+            style={{ "--bc": "#f59e0b" }}
           >
-            <span className="font-display text-[11px]">BACK TO HOME</span>
+            BACK TO HOME
           </button>
         </div>
       )}

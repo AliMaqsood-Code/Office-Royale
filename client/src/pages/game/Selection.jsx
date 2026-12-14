@@ -27,8 +27,8 @@ export default function Selection() {
       <HudBar />
 
       <div className="px-3 text-center">
-        <h1 className="neon font-display text-lg sm:text-2xl">{title}</h1>
-        <p className="mt-1 hidden text-xs text-dim sm:block">
+        <h1 className="title-wood text-2xl sm:text-4xl">{title}</h1>
+        <p className="on-wood mt-1 hidden text-sm font-bold sm:block">
           {!choosing
             ? "The match starts when every player has picked."
             : picked
@@ -43,7 +43,12 @@ export default function Selection() {
 
       <div className="flex flex-wrap justify-center gap-1.5 px-3">
         {match.players.map((p) => (
-          <span key={p.id} className={`hud px-2 py-1 text-xs ${p.ready ? "text-hp" : "text-dim"}`}>
+          <span
+            key={p.id}
+            className={`tag-paper px-2 py-1 text-xs font-extrabold ${
+              p.ready ? "text-[#2e7d32]" : "text-[#9a7a52]"
+            }`}
+          >
             {p.name}: {p.ready ? "READY" : "choosing..."}
           </span>
         ))}
@@ -59,7 +64,7 @@ export default function Selection() {
                 onInspect={() => setDetail(pickedCard)}
               />
             ) : (
-              <div className="hud grid h-36 w-full place-items-center px-4 text-center text-sm text-dim">
+              <div className="tag-paper grid h-36 w-full place-items-center px-4 text-center text-sm font-bold text-[#7a5a35]">
                 Tap a card below to pick your fighter
               </div>
             )}

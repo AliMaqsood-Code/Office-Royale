@@ -13,23 +13,18 @@ export default function HudBar() {
   }
 
   return (
-    <header>
-      <div className="hud-band" />
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
-        <span className="font-display text-[10px] text-white/70">
-          ROOM <span className="neon">{room.code}</span>
-          {role === "spectator" && <span className="ml-2 text-hpmid">WATCHING</span>}
-        </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={leave}
-            className="hud px-2 py-1 font-display text-[10px] hover:brightness-125"
-          >
-            LEAVE
-          </button>
-        </div>
-      </div>
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 pt-3">
+      <span className="tag-paper px-2.5 py-1 text-xs font-extrabold">
+        ROOM <span className="display-font tracking-widest text-[#b45309]">{room.code}</span>
+        {role === "spectator" && <span className="ml-2 text-[#b45309]">WATCHING</span>}
+      </span>
+      <button
+        type="button"
+        onClick={leave}
+        className="tag-paper px-3 py-1 text-xs font-extrabold transition hover:bg-[#fff0c4]"
+      >
+        LEAVE
+      </button>
     </header>
   );
 }

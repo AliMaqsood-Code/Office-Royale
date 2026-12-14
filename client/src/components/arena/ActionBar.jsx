@@ -6,8 +6,8 @@ function Btn({ icon, label, note, color, disabled, pressed, title, onClick }) {
   return (
     <button
       type="button"
-      className="abtn"
-      style={{ "--b": color }}
+      className="act"
+      style={{ "--bc": color }}
       disabled={disabled}
       aria-pressed={pressed ? "true" : "false"}
       title={title}
@@ -15,8 +15,8 @@ function Btn({ icon, label, note, color, disabled, pressed, title, onClick }) {
     >
       <Icon name={icon} className="h-5 w-5 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-[11px] uppercase leading-tight">{label}</span>
-        {note && <span className="block text-[10px] text-white/70">{note}</span>}
+        <span className="display-font block truncate text-[0.95rem] leading-tight">{label}</span>
+        {note && <span className="block text-[10px] font-bold opacity-90">{note}</span>}
       </span>
     </button>
   );
@@ -47,20 +47,20 @@ export default function ActionBar({ me, template, myTurn, targets, pending, setP
   return (
     <div className="w-full max-w-sm space-y-2">
       {pending && myTurn && (
-        <div className="hud flex items-center justify-between px-3 py-2 text-xs">
-          <span className="neon font-display text-[10px]">PICK A TARGET</span>
-          <button type="button" onClick={() => setPending(null)} className="text-dim underline">
+        <div className="tag-paper flex items-center justify-between px-3 py-2 text-sm">
+          <span className="display-font text-[#d9480f]">PICK A TARGET</span>
+          <button type="button" onClick={() => setPending(null)} className="font-bold underline">
             cancel
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Btn
           icon="sword"
           label="Attack"
           note="no cooldown"
-          color="#fb923c"
+          color="#e8590c"
           disabled={off || noTargets}
           pressed={pending?.type === "attack"}
           onClick={() => needsTarget({ type: "attack" })}
@@ -75,7 +75,7 @@ export default function ActionBar({ me, template, myTurn, targets, pending, setP
               icon={abilityIcon(ab)}
               label={ab.name}
               note={left > 0 ? `ready in ${left}` : ab.cooldown > 0 ? `cooldown ${ab.cooldown}` : "no cooldown"}
-              color="var(--th-trim)"
+              color="#2f7fe0"
               title={ab.description}
               disabled={off || left > 0 || (needs && noTargets)}
               pressed={pending?.type === "ability" && pending?.ability === i}
@@ -92,13 +92,13 @@ export default function ActionBar({ me, template, myTurn, targets, pending, setP
           icon="shield"
           label="Defend"
           note={me.defendCooldown > 0 ? `ready in ${me.defendCooldown}` : "halves damage"}
-          color="#60a5fa"
+          color="#2e9e4f"
           disabled={off || me.defendCooldown > 0}
           onClick={() => selfAction({ type: "defend" })}
         />
       </div>
 
-      <div className="flex items-center justify-between text-xs text-dim">
+      <div className="on-wood flex items-center justify-between text-xs font-bold">
         <button type="button" onClick={onInspect} className="underline">
           Card details
         </button>
