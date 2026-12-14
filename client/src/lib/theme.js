@@ -1,25 +1,10 @@
-const KEY = "office-royale:cards";
-
-export const THEMES = [
-  { id: "breakroom", label: "Breakroom" },
-  { id: "warroom", label: "War Room" },
-  { id: "guild", label: "Guild" },
+// Card skins. The host picks one in the lobby and everyone in the room sees it.
+export const CARD_SKINS = [
+  { id: "breakroom", label: "Breakroom", swatch: "#f0e0b8" },
+  { id: "warroom", label: "War Room", swatch: "#17284a" },
+  { id: "guild", label: "Guild", swatch: "#d8b878" },
 ];
 
-export function loadTheme() {
-  try {
-    const saved = localStorage.getItem(KEY);
-    return THEMES.some((t) => t.id === saved) ? saved : "breakroom";
-  } catch {
-    return "breakroom";
-  }
-}
-
-export function applyTheme(id) {
+export function setCardSkin(id) {
   document.documentElement.dataset.cards = id;
-  try {
-    localStorage.setItem(KEY, id);
-  } catch {
-    // storage blocked: the choice just won't be remembered
-  }
 }

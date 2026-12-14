@@ -37,7 +37,7 @@ export default function Portrait({ template, className = "" }) {
   }
 
   return (
-    <div className={`@container relative h-full w-full overflow-hidden ${className}`} style={{ background }}>
+    <div className={`@container absolute inset-0 overflow-hidden ${className}`} style={{ background }}>
       <div className="sunburst absolute inset-0" />
       {showImage ? (
         <img
@@ -48,7 +48,7 @@ export default function Portrait({ template, className = "" }) {
             failed.add(src);
             setTick((n) => n + 1);
           }}
-          className={`absolute inset-0 h-full w-full object-cover ${template.pixelArt ? "pixelated" : ""}`}
+          className={`absolute inset-0 h-full w-full object-cover object-[50%_20%] ${template.pixelArt ? "pixelated" : ""}`}
         />
       ) : template ? (
         <div className="absolute inset-0 flex items-center justify-center text-[42cqw] font-extrabold leading-none text-white/90 [text-shadow:0_4px_0_rgb(0_0_0/0.25)]">

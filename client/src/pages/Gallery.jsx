@@ -4,7 +4,7 @@ import CardCompact from "../components/cards/CardCompact.jsx";
 import CardSelected from "../components/cards/CardSelected.jsx";
 import CardField from "../components/cards/CardField.jsx";
 import CardDetail from "../components/cards/CardDetail.jsx";
-import ThemeToggle from "../components/arena/ThemeToggle.jsx";
+import { CARD_SKINS, setCardSkin } from "../lib/theme.js";
 
 function fakeInstance(t, i, { hpPct, buffs, cooldown }) {
   const maxHp = t.stats.hp;
@@ -55,6 +55,11 @@ export default function Gallery() {
   const [targetable, setTargetable] = useState(false);
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [skin, setSkin] = useState(document.documentElement.dataset.cards ?? "breakroom");
+  const pickSkin = (id) => {
+    setCardSkin(id);
+    setSkin(id);
+  };
 
   const opts = { hpPct, buffs, cooldown };
   const instances = cards.map((t, i) => fakeInstance(t, i + 1, opts));
@@ -66,7 +71,20 @@ export default function Gallery() {
           <a href="/" className="text-sm font-extrabold underline">
             Back to game
           </a>
-          <ThemeToggle />
+          <div className="flex gap-1">
+            {CARD_SKINS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => pickSkin(s.id)}
+                className={`rounded-md border-2 border-[#5b2d0d] px-2 py-1 text-xs font-extrabold ${
+                  skin === s.id ? "bg-[#5b2d0d] text-white" : "bg-[#fff3d6] text-[#5b2d0d]"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
           <label className="flex items-center gap-2 text-sm font-bold">
             HP {hpPct}%
             <input

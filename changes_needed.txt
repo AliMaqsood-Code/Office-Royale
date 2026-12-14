@@ -1,0 +1,11 @@
+The option to change card theme should only be for the host during room creation
+
+the card design needs to be updated again to be more like the ones generated (the design for the cards needs to be updated excpet the detail card) (i think we should we go with the card design 1 theme 2 exactly as it is i dont like the current card design and the picture in all 3 can be the same and to fix the scroll issue we can make the car design hirzzontaly like its in theme 2 that fix the one the issues below)
+
+the details card is scrollable we can update it take some data horizontally so its not scrollable (the design for this is good)
+
+the option to change card theme in gallery is black
+
+after these updates we can move to battle room
+then b2
+read when you are

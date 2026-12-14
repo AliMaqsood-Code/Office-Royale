@@ -4,6 +4,7 @@ import Home from "./pages/Home.jsx";
 import Lobby from "./pages/Lobby.jsx";
 import Game from "./pages/Game.jsx";
 import Gallery from "./pages/Gallery.jsx";
+import { setCardSkin } from "./lib/theme.js";
 
 function ErrorToast() {
   const error = useGame((s) => s.error);
@@ -42,6 +43,10 @@ const isGallery = import.meta.env.DEV && new URLSearchParams(window.location.sea
 
 export default function App() {
   const room = useGame((s) => s.room);
+  const cardSkin = room?.settings.cardTheme ?? "breakroom";
+  useEffect(() => {
+    setCardSkin(cardSkin);
+  }, [cardSkin]);
   if (isGallery) return <Gallery />;
 
   let screen;

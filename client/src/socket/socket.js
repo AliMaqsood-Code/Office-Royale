@@ -113,8 +113,8 @@ export const actions = {
     clearSession();
     useGame.getState().resetRoom();
   },
-  updateSettings(handSize) {
-    socket.emit("room:updateSettings", { handSize });
+  updateSettings(patch) {
+    socket.emit("room:updateSettings", patch);
   },
   startGame() {
     socket.emit("game:start");

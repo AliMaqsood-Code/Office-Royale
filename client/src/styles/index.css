@@ -450,44 +450,56 @@
 
 /* ================= Card skins ================= */
 :root {
-  /* Breakroom (default) */
-  --cd-bg1: #fffaea;
-  --cd-bg2: #f3e4bd;
-  --cd-edge: #8a5a2b;
-  --cd-inner: transparent;
-  --cd-ink: #3b2a17;
+  /* Breakroom (default): cream paper */
+  --cd-bg1: #fbf3de;
+  --cd-bg2: #f0e0b8;
+  --cd-edge: #b8925a;
+  --cd-inner: rgb(255 255 255 / 0.55);
+  --cd-ink: #4a2f14;
   --cd-dim: #7a5a35;
-  --cd-panel: #ecd9a8;
-  --cd-badge: #e08a00;
-  --cd-badge-ink: #ffffff;
-  --cd-shadow: rgb(60 30 5 / 0.35);
+  --cd-panel: #e8d3a0;
+  --cd-pill: #6b4423;
+  --cd-pill-ink: #fff7e6;
+  --cd-ribbon: #ead3a0;
+  --cd-ribbon-ink: #4a2f14;
+  --cd-badge: #8a5a2b;
+  --cd-badge-ink: #fff7e6;
+  --cd-shadow: rgb(60 30 5 / 0.3);
   --cd-name-font: "Lilita One", system-ui, sans-serif;
   --cd-name-case: none;
   --cd-name-track: 0.02em;
 }
 :root[data-cards="warroom"] {
-  --cd-bg1: #1b2f57;
+  --cd-bg1: #1a2d54;
   --cd-bg2: #0e1a36;
   --cd-edge: #c8a24a;
-  --cd-inner: rgb(200 162 74 / 0.5);
+  --cd-inner: rgb(200 162 74 / 0.35);
   --cd-ink: #e8edf7;
   --cd-dim: #9db0cf;
-  --cd-panel: #25396b;
+  --cd-panel: #24396b;
+  --cd-pill: #0a1530;
+  --cd-pill-ink: #f2d98a;
+  --cd-ribbon: #24396b;
+  --cd-ribbon-ink: #f2d98a;
   --cd-badge: #c8a24a;
   --cd-badge-ink: #1a1405;
-  --cd-shadow: rgb(0 0 0 / 0.6);
+  --cd-shadow: rgb(0 0 0 / 0.55);
   --cd-name-font: "Nunito", system-ui, sans-serif;
   --cd-name-case: uppercase;
-  --cd-name-track: 0.06em;
+  --cd-name-track: 0.05em;
 }
 :root[data-cards="guild"] {
-  --cd-bg1: #f3e2b8;
-  --cd-bg2: #dcc084;
+  --cd-bg1: #f1dcaa;
+  --cd-bg2: #d8b878;
   --cd-edge: #6e421a;
-  --cd-inner: rgb(110 66 26 / 0.45);
+  --cd-inner: rgb(180 130 40 / 0.5);
   --cd-ink: #3a2410;
   --cd-dim: #6f5330;
   --cd-panel: #cfae6c;
+  --cd-pill: #4d2c12;
+  --cd-pill-ink: #f7e4b8;
+  --cd-ribbon: #cfae6c;
+  --cd-ribbon-ink: #3a2410;
   --cd-badge: #8f1d1d;
   --cd-badge-ink: #fdeccc;
   --cd-shadow: rgb(40 20 5 / 0.5);
@@ -511,11 +523,9 @@
 
 @layer components {
   .ccard {
-    --rar: #8a97a8;
     position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     color: var(--cd-ink);
     background: linear-gradient(var(--cd-bg1), var(--cd-bg2));
     border: 3px solid var(--cd-edge);
@@ -524,15 +534,6 @@
       0 4px 0 var(--cd-shadow),
       0 10px 16px rgb(0 0 0 / 0.25),
       inset 0 0 0 2px var(--cd-inner);
-  }
-  /* rarity strip */
-  .ccard::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 5px;
-    background: var(--rar);
-    z-index: 2;
   }
   .ccard[data-ring="pick"],
   .ccard[data-ring="turn"] {
@@ -566,22 +567,79 @@
   .cd-dim {
     color: var(--cd-dim);
   }
-  .cd-frame {
-    border: 2px solid var(--cd-edge);
-  }
   .cd-chip {
     background: var(--cd-panel);
     border-radius: 0.5rem;
   }
 
-  .cost-badge {
+  /* the portrait window */
+  .cd-art {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--cd-edge);
+    border-radius: 0.6rem;
+    background: #000;
+  }
+  /* the name label laid over the bottom of a portrait */
+  .cd-ribbon {
+    padding: 0.1rem 0.35rem;
+    font-family: var(--cd-name-font);
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-transform: var(--cd-name-case);
+    letter-spacing: var(--cd-name-track);
+    color: var(--cd-ribbon-ink);
+    background: var(--cd-ribbon);
+    border: 1.5px solid var(--cd-edge);
+    border-radius: 0.4rem;
+  }
+  .cd-pill {
+    color: var(--cd-pill-ink);
+    background: var(--cd-pill);
+    border-radius: 9999px;
+  }
+  .cd-ico {
     display: grid;
     place-items: center;
-    width: 1.7rem;
-    height: 1.7rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.22);
+  }
+  .cd-ico2 {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+    color: var(--cd-ink);
+    background: var(--cd-bg1);
+    border: 2px solid var(--cd-edge);
+    border-radius: 9999px;
+  }
+  .cd-ico2-bad {
+    color: #c0392b;
+    border-color: #c0392b;
+  }
+  .cd-tag {
+    padding: 0 0.35rem;
+    font: 800 0.6rem/1rem "Nunito", system-ui, sans-serif;
+    color: var(--cd-pill-ink);
+    background: var(--cd-pill);
+    border-radius: 9999px;
+  }
+
+  /* cost badge: a round badge with the number and a tiny "Cost" caption */
+  .cost-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
     flex-shrink: 0;
     font-family: var(--cd-name-font);
-    font-size: 0.95rem;
     line-height: 1;
     color: var(--cd-badge-ink);
     background: var(--cd-badge);
@@ -589,31 +647,80 @@
     border-radius: 9999px;
     box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
   }
+  .cost-badge b {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .cost-badge i {
+    margin-top: 1px;
+    font: 800 0.42rem/1 "Nunito", system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+  }
   .cost-badge-sm {
-    width: 1.35rem;
-    height: 1.35rem;
-    font-size: 0.75rem;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .cost-badge-sm b {
+    font-size: 0.8rem;
+  }
+
+  /* HP pill: "45 HP" in a dark pill that fills with color as health changes */
+  .hp-pill {
+    position: relative;
+    height: 1.5rem;
+    overflow: hidden;
+    background: var(--cd-pill);
+    border: 2px solid var(--cd-edge);
+    border-radius: 9999px;
+  }
+  .hp-pill-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    opacity: 0.6;
+    transition: width 0.5s;
+  }
+  .hp-pill-text {
+    position: relative;
+    display: block;
+    text-align: center;
+    font: 800 0.75rem/1.25rem "Nunito", system-ui, sans-serif;
+    color: var(--cd-pill-ink);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+  .hp-pill-sm {
+    height: 1.2rem;
+  }
+  .hp-pill-sm .hp-pill-text {
+    font-size: 0.65rem;
+    line-height: 0.8rem;
   }
 
   /* the little "i" button that opens the detail panel */
   .cd-i {
     position: absolute;
-    right: 0.4rem;
-    top: 0.45rem;
+    right: 0.35rem;
+    top: 0.35rem;
     z-index: 10;
     display: grid;
     place-items: center;
-    width: 1.45rem;
-    height: 1.45rem;
+    width: 1.4rem;
+    height: 1.4rem;
     font: 800 0.75rem "Nunito", system-ui, sans-serif;
     color: var(--cd-ink);
     cursor: pointer;
-    background: var(--cd-panel);
+    background: var(--cd-bg1);
     border: 2px solid var(--cd-edge);
     border-radius: 9999px;
   }
   .cd-i:hover {
-    filter: brightness(1.12);
+    filter: brightness(1.1);
+  }
+  .cd-i-br {
+    top: auto;
+    bottom: 0.45rem;
+    right: 0.5rem;
   }
 }
 

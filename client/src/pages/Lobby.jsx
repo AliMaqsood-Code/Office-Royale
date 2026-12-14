@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useGame } from "../store/gameStore.js";
 import { actions } from "../socket/socket.js";
+import { CARD_SKINS } from "../lib/theme.js";
 
 function Tag({ className, children }) {
   return (
@@ -105,7 +106,7 @@ export default function Lobby() {
                 key={n}
                 type="button"
                 disabled={!isHost}
-                onClick={() => actions.updateSettings(n)}
+                onClick={() => actions.updateSettings({ handSize: n })}
                 className={`display-font flex-1 rounded-xl border-[3px] py-2 text-2xl transition disabled:cursor-default ${
                   on
                     ? "border-[#1b4f99] bg-[#2f7fe0] text-white"
@@ -120,6 +121,33 @@ export default function Lobby() {
         {!isHost && (
           <p className="mt-1 text-xs font-bold text-[#9a7a52]">Only the host can change this.</p>
         )}
+
+        <h2 className="display-font mb-2 mt-5 text-lg text-[#6b3f12]">Card style</h2>
+        <div className="flex gap-2">
+          {room.cardThemes.map((id) => {
+            const skin = CARD_SKINS.find((s) => s.id === id);
+            const on = room.settings.cardTheme === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled={!isHost}
+                onClick={() => actions.updateSettings({ cardTheme: id })}
+                className={`flex-1 rounded-xl border-[3px] px-2 py-2 text-sm font-extrabold transition disabled:cursor-default ${
+                  on
+                    ? "border-[#1b4f99] bg-[#2f7fe0] text-white"
+                    : "border-[#c9a56a] bg-[#f3e6c3] text-[#8a6a3c] enabled:hover:bg-[#fff3d6]"
+                }`}
+              >
+                <span
+                  className="mr-1.5 inline-block h-3 w-3 rounded-sm border border-black/30 align-[-1px]"
+                  style={{ background: skin?.swatch }}
+                />
+                {skin?.label ?? id}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="mt-5 space-y-2">
           {isHost && (

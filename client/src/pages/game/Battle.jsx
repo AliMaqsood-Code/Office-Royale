@@ -18,7 +18,7 @@ function Fighter({ player, catalog, cardsTotal, isTurn, targetable, onTarget, on
   const template = active ? catalog[active.templateId] : null;
 
   return (
-    <div className="relative w-full max-w-[9.5rem]">
+    <div className="relative w-[calc(50%-0.5rem)] sm:w-52">
       <CardField
         template={template}
         instance={active}
@@ -40,7 +40,7 @@ function Fighter({ player, catalog, cardsTotal, isTurn, targetable, onTarget, on
           type="button"
           aria-label={`${player.name} card details`}
           onClick={onInspect}
-          className="cd-i"
+          className="cd-i cd-i-br"
         >
           i
         </button>
@@ -161,7 +161,7 @@ export default function Battle() {
                   : ""}
             </span>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex gap-2 overflow-x-auto px-1 pb-3 pt-3 sm:flex-wrap sm:overflow-visible">
             {hand.cards.map((c) => (
               <CardCompact
                 key={c.instanceId}

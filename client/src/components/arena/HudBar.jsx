@@ -1,6 +1,5 @@
 import { useGame } from "../../store/gameStore.js";
 import { actions } from "../../socket/socket.js";
-import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function HudBar() {
   const room = useGame((s) => s.room);
@@ -22,7 +21,6 @@ export default function HudBar() {
           {role === "spectator" && <span className="ml-2 text-hpmid">WATCHING</span>}
         </span>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           <button
             type="button"
             onClick={leave}

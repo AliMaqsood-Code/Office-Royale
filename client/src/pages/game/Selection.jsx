@@ -19,19 +19,20 @@ export default function Selection() {
   const picked = hand?.activeId ?? null;
   const pickedCard = hand?.cards.find((c) => c.instanceId === picked) ?? null;
 
+  let title = "FIGHTERS ARE CHOOSING";
+  if (choosing) title = picked ? "LOCKED IN" : "CHOOSE YOUR FIGHTER";
+
   return (
-    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-4 pb-8">
+    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-3 pb-6">
       <HudBar />
 
       <div className="px-3 text-center">
-        <h1 className="neon font-display text-lg sm:text-2xl">
-          {choosing ? "CHOOSE YOUR FIGHTER" : "FIGHTERS ARE CHOOSING"}
-        </h1>
-        <p className="mt-2 text-xs text-dim">
+        <h1 className="neon font-display text-lg sm:text-2xl">{title}</h1>
+        <p className="mt-1 hidden text-xs text-dim sm:block">
           {!choosing
             ? "The match starts when every player has picked."
             : picked
-              ? "Locked in. You can still change your pick until everyone is ready."
+              ? "You can still change your pick until everyone is ready."
               : "Tap a card to pick who starts the fight."}
         </p>
       </div>
@@ -40,7 +41,7 @@ export default function Selection() {
         <CountdownBar match={match} />
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2 px-3">
+      <div className="flex flex-wrap justify-center gap-1.5 px-3">
         {match.players.map((p) => (
           <span key={p.id} className={`hud px-2 py-1 text-xs ${p.ready ? "text-hp" : "text-dim"}`}>
             {p.name}: {p.ready ? "READY" : "choosing..."}
@@ -50,7 +51,7 @@ export default function Selection() {
 
       {choosing && (
         <>
-          <div className="mx-auto flex w-full max-w-md justify-center px-3">
+          <div className="mx-auto flex w-full max-w-lg justify-center px-3 pt-2">
             {pickedCard ? (
               <CardSelected
                 template={catalog[pickedCard.templateId]}
@@ -58,13 +59,13 @@ export default function Selection() {
                 onInspect={() => setDetail(pickedCard)}
               />
             ) : (
-              <div className="hud grid h-40 w-full place-items-center px-4 text-center text-sm text-dim">
-                Your pick shows up here
+              <div className="hud grid h-36 w-full place-items-center px-4 text-center text-sm text-dim">
+                Tap a card below to pick your fighter
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap justify-center gap-4 px-3">
+          <div className="flex gap-3 overflow-x-auto px-4 pb-4 pt-4 sm:flex-wrap sm:justify-center sm:overflow-visible">
             {hand.cards.map((c) => (
               <CardCompact
                 key={c.instanceId}

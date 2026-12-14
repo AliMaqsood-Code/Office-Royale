@@ -3,6 +3,7 @@ export const RULES = {
   players: { min: 2, max: 5 },
   maxSpectators: 20,
   handSizes: [3, 4, 5],
+  cardThemes: ["breakroom", "warroom", "guild"],
 
   turnTimerMs: 30_000,
   replacementTimerMs: 20_000,

@@ -1,16 +1,11 @@
 import Portrait from "./Portrait.jsx";
-import HpBar from "./HpBar.jsx";
+import CostBadge from "./CostBadge.jsx";
+import HpPill from "./HpPill.jsx";
 import ModChips from "./ModChips.jsx";
-import { rarityOf, pressable } from "../../lib/cardStyle.js";
+import { pressable } from "../../lib/cardStyle.js";
 
-function Pill({ className = "", children }) {
-  return (
-    <span
-      className={`rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${className}`}
-    >
-      {children}
-    </span>
-  );
+function Tag({ className = "", children }) {
+  return <span className={`cd-tag ${className}`}>{children}</span>;
 }
 
 // A player's active character on the table. `template` and `instance` are null while
@@ -34,41 +29,44 @@ export default function CardField({
     <div
       {...pressable(onClick, interactive)}
       data-ring={ring}
-      style={{ "--rar": template ? rarityOf(template).c1 : "#8a97a8" }}
-      className={`ccard aspect-[3/4] w-full max-w-[9.5rem] ${
+      className={`ccard w-full max-w-[13.5rem] flex-row gap-2 p-1.5 ${
         isTurn && !out ? "card-pulse" : ""
-      } ${interactive ? "ccard-hover" : ""} ${out ? "opacity-50 grayscale" : ""}`}
+      } ${interactive ? "ccard-hover" : ""} ${out ? "opacity-50 red" : ""}`}
     >
-      <div className="cd-name truncate px-2 pt-2 text-center text-sm leading-tight">{owner.name}</div>
-
-      <div className="cd-frame relative mx-1.5 mt-1 min-h-0 flex-1 overflow-hidden rounded-lg">
-        <Portrait template={template} />
-        <div className="absolute left-1 top-1 flex flex-wrap gap-1">
-          {isMe && <Pill className="text-accent">YOU</Pill>}
-          {owner.afk && <Pill className="text-hpmid">AFK</Pill>}
-          {owner.defending && <Pill className="text-def">SHIELD</Pill>}
+      <div className="relative w-[34%] shrink-0 self-start">
+        <div className="cd-art aspect-[4/5]">
+          <Portrait template={template} />
         </div>
-        {hasLive && instance.modifiers.length > 0 && (
-          <div className="absolute inset-x-1 bottom-1 flex flex-wrap gap-1">
-            <ModChips modifiers={instance.modifiers} />
-          </div>
-        )}
+        {template && <CostBadge cost={template.cost} small className="absolute -left-2 -top-2 z-10" />}
       </div>
 
-      <div className="px-1.5 pb-1.5 pt-1">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+        <div className="flex items-center gap-1">
+          <span className="cd-name truncate text-sm leading-tight">{owner.name}</span>
+          {isMe && <Tag className="text-accent">YOU</Tag>}
+          {owner.afk && <Tag className="text-hpmid">AFK</Tag>}
+        </div>
+
         {hasLive ? (
           <>
-            <div className="cd-dim mb-1 truncate text-[11px] font-bold">
+            <div className="cd-dim truncate text-[11px] font-bold leading-tight">
               {template.name}
               {template.form !== "Normal" ? ` (${template.form})` : ""}
             </div>
-            <HpBar hp={instance.hp} maxHp={instance.maxHp} />
+            <HpPill hp={instance.hp} maxHp={instance.maxHp} showMax small />
+            {(owner.defending || instance.modifiers.length > 0) && (
+              <div className="flex flex-wrap gap-1">
+                {owner.defending && <Tag className="text-def">SHIELD</Tag>}
+                <ModChips modifiers={instance.modifiers} />
+              </div>
+            )}
           </>
         ) : (
-          <div className="cd-dim text-center text-xs font-bold">{owner.status ?? "..."}</div>
+          <div className="cd-dim text-xs font-bold">{owner.status ?? "..."}</div>
         )}
+
         {cardsTotal > 0 && (
-          <div className="mt-1 flex justify-center gap-0.5" title={`${owner.cardsLeft} cards left`}>
+          <div className="flex gap-0.5" title={`${owner.cardsLeft} cards left`}>
             {Array.from({ length: cardsTotal }, (_, i) => (
               <span
                 key={i}
@@ -81,8 +79,8 @@ export default function CardField({
       </div>
 
       {out && (
-        <div className="absolute inset-0 z-[5] grid place-items-center bg-black/35">
-          <span className="-rotate-12 text-3xl font-black text-hplow">OUT</span>
+        <div className="absolute inset-0 z-[5] grid place-items-center rounded-[0.8rem] bg-black/35">
+          <span className="-rotate-12 text-2xl font-black text-hplow">OUT</span>
         </div>
       )}
     </div>

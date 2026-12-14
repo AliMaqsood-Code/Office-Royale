@@ -43,7 +43,10 @@ export function createRoom(socketId, rawName) {
     code: makeCode(),
     hostId: player.id,
     phase: "lobby",
-    settings: { handSize: RULES.handSizes[Math.floor(RULES.handSizes.length / 2)] },
+    settings: {
+      handSize: RULES.handSizes[Math.floor(RULES.handSizes.length / 2)],
+      cardTheme: RULES.cardThemes[0],
+    },
     players: [player],
     spectators: [],
     match: null,
@@ -147,11 +150,18 @@ export function updateSettings(socketId, patch) {
   if (room.hostId !== player.id) return fail("Only the host can change settings.");
   if (room.phase !== "lobby") return fail("The match has already started.");
 
-  const handSize = patch?.handSize;
-  if (!RULES.handSizes.includes(handSize)) {
+  const { handSize, cardTheme } = patch ?? {};
+  if (handSize === undefined && cardTheme === undefined) return fail("Nothing to change.");
+  if (handSize !== undefined && !RULES.handSizes.includes(handSize)) {
     return fail(`Hand size must be one of ${RULES.handSizes.join(", ")}.`);
   }
-  room.settings.handSize = handSize;
+  if (cardTheme !== undefined && !RULES.cardThemes.includes(cardTheme)) {
+    return fail("Unknown card style.");
+  }
+
+  // everything is validated first, so a bad value never half-applies
+  if (handSize !== undefined) room.settings.handSize = handSize;
+  if (cardTheme !== undefined) room.settings.cardTheme = cardTheme;
   return { ok: true, room };
 }
 
@@ -162,6 +172,7 @@ export function publicRoom(room) {
     phase: room.phase,
     settings: room.settings,
     handSizes: RULES.handSizes,
+    cardThemes: RULES.cardThemes,
     minPlayers: RULES.players.min,
     maxPlayers: RULES.players.max,
     players: room.players.map((p) => ({
