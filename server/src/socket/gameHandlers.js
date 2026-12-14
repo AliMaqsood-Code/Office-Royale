@@ -133,9 +133,12 @@ function afterChange(io, room) {
 
 function finishedPayload(match) {
   const { state } = match;
+  const out = [...(state.eliminated ?? [])].reverse(); // the last player out comes first
+  const ids = state.winner && state.winner !== "draw" ? [state.winner, ...out] : out;
   return {
     winner: state.winner,
     winnerName: state.players[state.winner]?.name ?? null,
+    standings: ids.map((id, i) => ({ id, name: state.players[id].name, place: i + 1 })),
     log: state.log,
   };
 }

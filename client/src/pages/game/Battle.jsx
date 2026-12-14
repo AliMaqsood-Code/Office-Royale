@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { useGame } from "../../store/gameStore.js";
 import { actions } from "../../socket/socket.js";
 import { partnerAlive } from "../../lib/synergy.js";
+import { useKoSplash } from "../../lib/useKoSplash.js";
 import HudBar from "../../components/arena/HudBar.jsx";
 import CountdownBar from "../../components/arena/CountdownBar.jsx";
 import TurnBanner from "../../components/arena/TurnBanner.jsx";
 import LogPanel from "../../components/arena/LogPanel.jsx";
 import ActionBar from "../../components/arena/ActionBar.jsx";
+import ReplacePrompt from "../../components/arena/ReplacePrompt.jsx";
+import ResultPanel from "../../components/arena/ResultPanel.jsx";
+import KoSplash from "../../components/arena/KoSplash.jsx";
 import CardField from "../../components/cards/CardField.jsx";
 import CardCompact from "../../components/cards/CardCompact.jsx";
 import CardSelected from "../../components/cards/CardSelected.jsx";
@@ -81,6 +85,7 @@ export default function Battle() {
 
   const [pending, setPending] = useState(null); // an action waiting for a target
   const [detailId, setDetailId] = useState(null); // instanceId being inspected
+  const ko = useKoSplash(match, catalog);
 
   // A half-picked action only makes sense during the turn it was picked in.
   useEffect(() => {
@@ -171,7 +176,8 @@ export default function Battle() {
               onInspect={() => setDetailId(me.active.instanceId)}
             />
           ) : (
-            !me.alive && (
+            !me.alive &&
+            !finished && (
               <p className="on-wood max-w-xs text-sm font-bold">
                 You were knocked out. Stay and watch how it ends.
               </p>
@@ -210,24 +216,26 @@ export default function Battle() {
       )}
 
       {finished && (
-        <div className="paper mx-3 p-4 text-center">
-          <div className="display-font text-3xl text-[#b45309]">
-            {!result ? "..." : result.winner === "draw" ? "DRAW!" : `${result.winnerName} WINS!`}
-          </div>
-          <button
-            type="button"
-            onClick={() => actions.leaveRoom()}
-            className="chunk mx-auto mt-4 max-w-xs"
-            style={{ "--bc": "#f59e0b" }}
-          >
-            BACK TO HOME
-          </button>
+        <div className="px-3">
+          <ResultPanel match={match} result={result} />
         </div>
       )}
 
       <div className="px-3">
         <LogPanel log={match.log} />
       </div>
+
+      {needReplacement && !finished && hand && (
+        <ReplacePrompt
+          match={match}
+          hand={hand}
+          catalog={catalog}
+          onPick={(c) => actions.replaceCharacter(c.instanceId)}
+          onInspect={(c) => setDetailId(c.instanceId)}
+        />
+      )}
+
+      <KoSplash splash={ko} />
 
       {detail && (
         <CardDetail

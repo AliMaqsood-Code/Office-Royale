@@ -71,7 +71,13 @@ export function initSocket() {
     set({ role: "player", myId: d.playerId, room: d.room, error: null });
   });
 
-  socket.on("room:updated", (room) => set({ room }));
+  socket.on("room:updated", (room) =>
+    set(
+      room.phase === "lobby"
+        ? { room, match: null, hand: null, catalog: null, result: null }
+        : { room }
+    )
+  );
 
   socket.on("room:closed", (d) => {
     clearSession();
@@ -130,5 +136,8 @@ export const actions = {
   },
   replaceCharacter(instanceId) {
     socket.emit("game:replaceCharacter", { instanceId });
+  },
+  rematch() {
+    socket.emit("room:rematch");
   },
 };

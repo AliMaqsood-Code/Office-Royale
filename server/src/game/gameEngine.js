@@ -181,6 +181,7 @@ function eliminate(match, playerId, message) {
   const player = match.state.players[playerId];
   if (!player.alive) return;
   player.alive = false;
+  (match.state.eliminated ??= []).push(playerId); // remembered for the final standings
   player.hand.forEach((c) => (c.alive = false)); // matters for forfeits
   addLog(match, message);
 }
