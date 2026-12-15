@@ -899,3 +899,385 @@
     animation: none;
   }
 }
+
+/* ================= Ability effects ================= */
+@keyframes fx-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(-15deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1) rotate(6deg);
+  }
+}
+@keyframes fx-slash {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--sr)) scaleX(0);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--sr)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--sr)) scaleX(1);
+  }
+}
+@keyframes fx-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));
+  }
+}
+@keyframes fx-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -48px) scale(1);
+  }
+}
+@keyframes fx-flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fx-call {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.08);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(1);
+  }
+}
+@keyframes fx-zap {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  30% {
+    opacity: 0.3;
+  }
+  45% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.3;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes fx-ring {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+@keyframes fx-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -42px) scale(1);
+  }
+}
+@keyframes fx-guard {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+@layer components {
+  .fx-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.9rem;
+    background: var(--c, #fff);
+    animation: fx-flash 0.35s ease-out both;
+  }
+  .fx-impact {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5.5rem;
+    height: 5.5rem;
+    background: radial-gradient(circle, #fff 0 22%, #ffd43b 23% 52%, #ff7a1a 53%);
+    clip-path: polygon(
+      50% 0%, 61% 25%, 88% 15%, 75% 40%, 100% 50%, 75% 60%, 88% 85%, 61% 75%,
+      50% 100%, 39% 75%, 12% 85%, 25% 60%, 0% 50%, 25% 40%, 12% 15%, 39% 25%
+    );
+    animation: fx-pop 0.6s ease-out both;
+  }
+  .fx-slash::before,
+  .fx-slash::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150%;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #fff 18%, #fff 82%, transparent);
+    box-shadow:
+      0 0 10px #fff,
+      0 0 18px #ff4d4d;
+    animation: fx-slash 0.5s ease-out both;
+  }
+  .fx-slash::before {
+    --sr: -35deg;
+  }
+  .fx-slash::after {
+    --sr: 30deg;
+    animation-delay: 110ms;
+  }
+  .fx-zap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4.5rem;
+    height: 6rem;
+    filter: drop-shadow(0 0 8px #ffe14d);
+    animation: fx-zap 0.6s ease-out both;
+  }
+  .fx-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6rem;
+    height: 6rem;
+    border: 5px solid #5eead4;
+    border-radius: 9999px;
+    box-shadow: 0 0 14px #5eead4;
+    animation: fx-ring 0.6s ease-out both;
+  }
+
+  /* particles: each one flies from the center of the card to (--dx, --dy) */
+  .fx-p {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    animation: fx-fly 0.8s ease-out both;
+  }
+  .fx-p-paper {
+    width: 0.7rem;
+    height: 0.9rem;
+    background: #fff;
+    border: 1.5px solid #b9a77d;
+    border-radius: 2px;
+  }
+  .fx-p-splash {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: #6b3f1d;
+    border-radius: 9999px;
+  }
+  .fx-p-fire {
+    top: 70%;
+    width: 0.9rem;
+    height: 1.1rem;
+    background: radial-gradient(circle at 50% 70%, #ffe066, #ff7a1a 60%, transparent 72%);
+    border-radius: 50% 50% 40% 40%;
+    filter: blur(0.5px);
+  }
+  .fx-p-sparkle {
+    font: 900 1.4rem/1 "Nunito", system-ui, sans-serif;
+    color: #22c55e;
+    text-shadow: 0 0 6px #fff;
+  }
+  .fx-p-sparkle::before {
+    content: "+";
+  }
+  .fx-p-steam {
+    top: 70%;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: rgb(255 255 255 / 0.8);
+    border-radius: 9999px;
+    filter: blur(2px);
+  }
+
+  /* floating numbers and labels */
+  .fx-num {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    font-family: "Lilita One", system-ui, sans-serif;
+    font-size: 2.1rem;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 4px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+    animation: fx-float 0.9s ease-out both;
+  }
+  .fx-num-dmg {
+    color: #e11d1d;
+  }
+  .fx-num-heal {
+    color: #16a34a;
+  }
+  .fx-call {
+    position: absolute;
+    left: 50%;
+    top: -0.9rem;
+    max-width: 130%;
+    padding: 0.15rem 0.6rem;
+    font-family: "Lilita One", system-ui, sans-serif;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    color: #4a2f14;
+    background: #fff6e0;
+    border: 2px solid #8a5a2b;
+    border-radius: 0.6rem;
+    box-shadow: 0 3px 0 rgb(60 30 5 / 0.4);
+    animation: fx-call 0.75s ease-out both;
+  }
+  .fx-call-warn {
+    color: #b91c1c;
+    border-color: #b91c1c;
+  }
+  .fx-buff {
+    position: absolute;
+    left: 50%;
+    top: 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: "Lilita One", system-ui, sans-serif;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    -webkit-text-stroke: 3px #fff;
+    paint-order: stroke fill;
+    animation: fx-rise 0.9s ease-out both;
+  }
+  .fx-buff-up {
+    color: #16a34a;
+  }
+  .fx-buff-down {
+    color: #dc2626;
+  }
+  .fx-guard {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    color: #1d4ed8;
+    background: rgb(96 165 250 / 0.35);
+    border: 4px solid #60a5fa;
+    border-radius: 9999px;
+    box-shadow: 0 0 16px #60a5fa;
+    animation: fx-guard 0.7s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-flash,
+  .fx-impact,
+  .fx-slash,
+  .fx-zap,
+  .fx-p,
+  .fx-ring,
+  .fx-guard {
+    display: none;
+  }
+  .fx-num,
+  .fx-call,
+  .fx-buff {
+    animation: none;
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ko-dim {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .ko-backdrop {
+    background: radial-gradient(ellipse at center, rgb(20 8 0 / 0.55), rgb(20 8 0 / 0.8));
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    animation: ko-dim 1.5s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ko-backdrop {
+    animation: none;
+  }
+}

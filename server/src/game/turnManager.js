@@ -1,4 +1,4 @@
-import { addLog, getActive } from "./gameEngine.js";
+import { addLog, addEvent, getActive } from "./gameEngine.js";
 import { healCard, cardLabel } from "./effects.js";
 
 // Runs at the start of the current player's turn.
@@ -25,6 +25,7 @@ export function startTurn(match) {
     const gained = healCard(match, card, passive.effect.amount);
     if (gained > 0) {
       addLog(match, `${player.name}'s ${cardLabel(match, card)} recovers ${gained} HP (${passive.name}).`);
+      addEvent(match, { type: "heal", target: player.id, amount: gained, fx: "sparkle" });
     }
   }
 }

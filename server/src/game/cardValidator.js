@@ -2,6 +2,14 @@ const EFFECT_TYPES = ["damage", "heal", "stat_modifier", "reflect"];
 const TRIGGERS = ["always", "on_turn_start", "on_damaged", "hp_below_half"];
 const STATS = ["hp", "atk", "def", "spd"];
 const TARGETS = ["opponent", "self"];
+// Visual effects an ability can ask for, by what the ability does. The names are
+// implemented in client/src/fx/FxTarget.jsx.
+const FX_BY_EFFECT = {
+  damage: ["impact", "slash", "fire", "zap", "paper", "splash"],
+  heal: ["sparkle", "steam"],
+  stat_modifier: ["boost"],
+  reflect: [],
+};
 
 export function validateCards(cards) {
   const errors = [];
@@ -57,6 +65,14 @@ export function validateCards(cards) {
           errors.push(`${id}/${ab.id}: cooldown must be an integer >= 0`);
         }
         checkEffect(`${id}/${ab.id}`, ab.effect);
+        if (ab.fx !== undefined) {
+          const allowed = FX_BY_EFFECT[ab.effect?.type] ?? [];
+          if (!allowed.includes(ab.fx)) {
+            errors.push(
+              `${id}/${ab.id}: fx "${ab.fx}" is not available for a ${ab.effect?.type} ability (use: ${allowed.join(", ") || "none"})`
+            );
+          }
+        }
       }
     }
 

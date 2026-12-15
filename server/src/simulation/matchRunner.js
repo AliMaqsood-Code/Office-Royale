@@ -53,5 +53,5 @@ export function runMatch({ cards, seed, playerCount, handSize, bot, rules }) {
     }
   }
 
-    return { seed, rounds: state.round, winner: state.winner, order, dealt, starters, log: state.log, turns, firstOut };
+  return { seed, rounds: state.round, winner: state.winner, order, dealt, starters, log: state.log, turns, firstOut, events: match.events ?? [] };
 }

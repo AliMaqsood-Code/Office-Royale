@@ -2,6 +2,7 @@ import { io } from "socket.io-client";
 import {
   useGame, emptyRoomState, loadSession, saveSession, clearSession, saveName,
 } from "../store/gameStore.js";
+import { pushEvents, clearFx } from "../fx/fxStore.js";
 
 // Where is the game server?
 // 1. VITE_SERVER_URL if you set it (use this in production).
@@ -71,13 +72,14 @@ export function initSocket() {
     set({ role: "player", myId: d.playerId, room: d.room, error: null });
   });
 
-  socket.on("room:updated", (room) =>
+  socket.on("room:updated", (room) => {
+    if (room.phase === "lobby") clearFx();
     set(
       room.phase === "lobby"
         ? { room, match: null, hand: null, catalog: null, result: null }
         : { room }
-    )
-  );
+    );
+  });
 
   socket.on("room:closed", (d) => {
     clearSession();
@@ -96,7 +98,11 @@ export function initSocket() {
   });
 
   // ---- Match ----
-  socket.on("game:started", ({ catalog }) => set({ catalog }));
+  socket.on("game:started", ({ catalog }) => {
+    clearFx();
+    set({ catalog });
+  });
+  socket.on("game:events", (events) => pushEvents(events));
   socket.on("game:hand", (hand) => set({ hand }));
   socket.on("game:state", (match) => set({ match }));
   socket.on("game:finished", (result) => set({ result }));
@@ -118,6 +124,7 @@ export const actions = {
     socket.emit("room:leave");
     clearSession();
     useGame.getState().resetRoom();
+    clearFx();
   },
   updateSettings(patch) {
     socket.emit("room:updateSettings", patch);

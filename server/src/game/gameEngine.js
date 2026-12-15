@@ -51,6 +51,18 @@ export function addLog(match, text) {
   match.state.log.push({ round: match.state.round, text });
 }
 
+// Events describe what just happened in a form the browser can animate. The server
+// sends them to the room after each change (see gameHandlers.js).
+export function addEvent(match, event) {
+  match.eventSeq = (match.eventSeq ?? 0) + 1;
+  (match.events ??= []).push({ seq: match.eventSeq, ...event });
+}
+
+// Hands over everything that happened since the last call.
+export function drainEvents(match) {
+  return match.events?.splice(0) ?? [];
+}
+
 export function getActive(match, playerId) {
   const p = match.state.players[playerId];
   return p.hand.find((c) => c.instanceId === p.activeId) ?? null;
@@ -150,6 +162,7 @@ export function performAction(match, playerId, action) {
       player.defending = true;
       player.defendCooldown = rules.defend.cooldown + 1;
       addLog(match, `${player.name} braces for impact (Defend).`);
+      addEvent(match, { type: "defend", actor: playerId });
       break;
     }
 
@@ -160,6 +173,7 @@ export function performAction(match, playerId, action) {
       if (next.instanceId === player.activeId) return fail("That character is already active");
       player.activeId = next.instanceId;
       addLog(match, `${player.name} switches in ${templates[next.templateId].name} (${next.hp}/${next.maxHp} HP).`);
+      addEvent(match, { type: "switch", actor: playerId, card: templates[next.templateId].name });
       break;
     }
 
@@ -177,13 +191,21 @@ export function performAction(match, playerId, action) {
 
 // ---- Aftermath: eliminations, replacements, winner ----
 
-function eliminate(match, playerId, message) {
+function eliminate(match, playerId, message, reason = "defeated") {
   const player = match.state.players[playerId];
   if (!player.alive) return;
   player.alive = false;
   (match.state.eliminated ??= []).push(playerId); // remembered for the final standings
   player.hand.forEach((c) => (c.alive = false)); // matters for forfeits
   addLog(match, message);
+
+  // Losing the last fighter is shown as part of the K.O. Leaving or timing out gets its own event.
+  const lastKo =
+    reason === "defeated"
+      ? [...(match.events ?? [])].reverse().find((e) => e.type === "defeated" && e.target === playerId)
+      : null;
+  if (lastKo) lastKo.out = true;
+  else addEvent(match, { type: "eliminated", target: playerId, playerName: player.name, reason });
 }
 
 // Returns true if the match is over.
@@ -252,6 +274,7 @@ export function replaceCharacter(match, playerId, instanceId) {
 
   player.activeId = card.instanceId;
   addLog(match, `${player.name} sends in ${templates[card.templateId].name} (${card.hp}/${card.maxHp} HP).`);
+  addEvent(match, { type: "switch", actor: playerId, card: templates[card.templateId].name });
 
   state.waitingReplacement = state.waitingReplacement.filter((id) => id !== playerId);
   if (state.waitingReplacement.length === 0) {
@@ -280,7 +303,7 @@ export function timeoutTurn(match, { countTowardAfk = true } = {}) {
 
   // Too many in a row: forfeit instead of auto-attacking again.
   if (player.timeouts >= rules.forfeitAfterTimeouts) {
-    eliminate(match, player.id, `${player.name} timed out too many times and forfeits!`);
+    eliminate(match, player.id, `${player.name} timed out too many times and forfeits!`, "timeouts");
     if (!checkWinner(match)) endTurn(match);
     return ok({ forfeited: true });
   }
@@ -293,7 +316,7 @@ export function timeoutTurn(match, { countTowardAfk = true } = {}) {
   const targets = Object.values(state.players).filter(
     (p) => p.id !== player.id && p.alive && getActive(match, p.id)?.alive
   );
-  addLog(match, `${player.name} ran out of time.`);
+  addEvent(match, { type: "timeout", actor: player.id });
   strike(match, player.id, match.rng.pick(targets).id, 1, "Basic Attack (auto)");
 
   afterAction(match);
@@ -320,7 +343,7 @@ export function forfeitPlayer(match, playerId) {
   if (!player?.alive || state.phase === "finished") return fail("Nothing to forfeit");
 
   const wasCurrent = state.currentPlayerId === playerId;
-  eliminate(match, playerId, `${player.name} left the match and forfeits!`);
+  eliminate(match, playerId, `${player.name} left the match and forfeits!`, "left");
   if (checkWinner(match)) return ok();
 
   if (state.phase === "selecting") {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useGame } from "../../store/gameStore.js";
 import { actions } from "../../socket/socket.js";
 import { partnerAlive } from "../../lib/synergy.js";
-import { useKoSplash } from "../../lib/useKoSplash.js";
+import FxTarget from "../../fx/FxTarget.jsx";
 import HudBar from "../../components/arena/HudBar.jsx";
 import CountdownBar from "../../components/arena/CountdownBar.jsx";
 import TurnBanner from "../../components/arena/TurnBanner.jsx";
@@ -43,7 +43,7 @@ function Fighter({ seat, player, catalog, cardsTotal, isTurn, targetable, onTarg
   const template = active ? catalog[active.templateId] : null;
 
   return (
-    <div className={`relative w-full max-w-[13.5rem] ${seat}`}>
+    <FxTarget playerId={player.id} className={`w-full max-w-[13.5rem] ${seat}`}>
       <CardField
         template={template}
         instance={active}
@@ -70,7 +70,7 @@ function Fighter({ seat, player, catalog, cardsTotal, isTurn, targetable, onTarg
           i
         </button>
       )}
-    </div>
+    </FxTarget>
   );
 }
 
@@ -85,7 +85,6 @@ export default function Battle() {
 
   const [pending, setPending] = useState(null); // an action waiting for a target
   const [detailId, setDetailId] = useState(null); // instanceId being inspected
-  const ko = useKoSplash(match, catalog);
 
   // A half-picked action only makes sense during the turn it was picked in.
   useEffect(() => {
@@ -157,13 +156,15 @@ export default function Battle() {
       {me && (
         <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-3 lg:flex-row lg:items-start lg:justify-center">
           {me.active && (
-            <CardSelected
-              template={catalog[me.active.templateId]}
-              instance={me.active}
-              defending={me.defending}
-              isTurn={match.phase === "turn" && match.currentPlayerId === myId}
-              onInspect={() => setDetailId(me.active.instanceId)}
-            />
+            <FxTarget playerId={myId} className="w-full max-w-lg">
+              <CardSelected
+                template={catalog[me.active.templateId]}
+                instance={me.active}
+                defending={me.defending}
+                isTurn={match.phase === "turn" && match.currentPlayerId === myId}
+                onInspect={() => setDetailId(me.active.instanceId)}
+              />
+            </FxTarget>
           )}
           {me.alive && me.active && !finished ? (
             <ActionBar
@@ -235,7 +236,7 @@ export default function Battle() {
         />
       )}
 
-      <KoSplash splash={ko} />
+      <KoSplash />
 
       {detail && (
         <CardDetail

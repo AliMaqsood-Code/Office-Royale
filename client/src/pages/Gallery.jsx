@@ -4,6 +4,9 @@ import CardCompact from "../components/cards/CardCompact.jsx";
 import CardSelected from "../components/cards/CardSelected.jsx";
 import CardField from "../components/cards/CardField.jsx";
 import CardDetail from "../components/cards/CardDetail.jsx";
+import FxTarget from "../fx/FxTarget.jsx";
+import KoSplash from "../components/arena/KoSplash.jsx";
+import { pushEvents } from "../fx/fxStore.js";
 import { CARD_SKINS, setCardSkin } from "../lib/theme.js";
 
 function fakeInstance(t, i, { hpPct, buffs, cooldown }) {
@@ -43,6 +46,27 @@ function Section({ title, hint, children }) {
     </section>
   );
 }
+
+const FX_DEMO = [
+  ["impact", { type: "damage", fx: "impact", amount: 35 }],
+  ["slash", { type: "damage", fx: "slash", amount: 35 }],
+  ["zap", { type: "damage", fx: "zap", amount: 35 }],
+  ["fire", { type: "damage", fx: "fire", amount: 35 }],
+  ["paper", { type: "damage", fx: "paper", amount: 35 }],
+  ["splash", { type: "damage", fx: "splash", amount: 35 }],
+  ["reflect", { type: "damage", fx: "reflect", amount: 2 }],
+  ["sparkle heal", { type: "heal", fx: "sparkle", amount: 20 }],
+  ["steam heal", { type: "heal", fx: "steam", amount: 15 }],
+  ["buff", { type: "buff", stat: "atk", amount: 4 }],
+  ["debuff", { type: "buff", stat: "def", amount: -3 }],
+  ["defend", { type: "defend" }],
+  ["switch", { type: "switch", card: "Dev" }],
+  ["ability name", { type: "action", name: "Quick Fix" }],
+  ["timeout", { type: "timeout" }],
+  ["K.O.", { type: "defeated", playerName: "Player 1", cardName: "Dev" }],
+  ["K.O. + out", { type: "defeated", playerName: "Player 1", cardName: "Dev", out: true }],
+  ["forfeit", { type: "eliminated", playerName: "Player 1", reason: "timeouts" }],
+];
 
 export default function Gallery() {
   const [hpPct, setHpPct] = useState(100);
@@ -173,6 +197,31 @@ export default function Gallery() {
           </div>
         </Section>
 
+        <Section title="Effects lab" hint="Click an effect to play it on the card. They queue up if you click quickly.">
+          <div className="flex flex-wrap items-start gap-6">
+            <FxTarget playerId="demo" className="w-full max-w-[13.5rem]">
+              <CardField
+                template={cards[0]}
+                instance={instances[0]}
+                owner={{ name: "Demo", alive: true, cardsLeft: 3 }}
+                cardsTotal={4}
+              />
+            </FxTarget>
+            <div className="flex max-w-xl flex-wrap gap-2">
+              {FX_DEMO.map(([label, ev]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => pushEvents([{ ...ev, target: "demo", actor: "demo" }])}
+                  className="rounded-md border-2 border-[#5b2d0d] bg-[#fff3d6] px-2.5 py-1 text-xs font-extrabold text-[#5b2d0d] transition hover:bg-white"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Section>
+
         {detail !== null && (
           <CardDetail
             template={cards[detail]}
@@ -182,6 +231,7 @@ export default function Gallery() {
           />
         )}
       </div>
+        <KoSplash />
     </div>
   );
 }

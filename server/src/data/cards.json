@@ -33,7 +33,8 @@
         "effect": {
           "type": "damage",
           "power": 1.3
-        }
+        },
+        "fx": "zap"
       },
       {
         "id": "code_review",
@@ -125,7 +126,8 @@
         "effect": {
           "type": "damage",
           "power": 2.5
-        }
+        },
+        "fx": "fire"
       },
       {
         "id": "coffee",
@@ -136,7 +138,8 @@
         "effect": {
           "type": "heal",
           "amount": 20
-        }
+        },
+        "fx": "steam"
       }
     ],
     "weakness": {
@@ -215,7 +218,8 @@
         "effect": {
           "type": "damage",
           "power": 1.5
-        }
+        },
+        "fx": "paper"
       },
       {
         "id": "delegate",
@@ -309,7 +313,8 @@
         "effect": {
           "type": "heal",
           "amount": 15
-        }
+        },
+        "fx": "steam"
       },
       {
         "id": "hustle",
@@ -320,7 +325,8 @@
         "effect": {
           "type": "damage",
           "power": 1.6
-        }
+        },
+        "fx": "slash"
       }
     ],
     "weakness": {
@@ -401,7 +407,8 @@
         "effect": {
           "type": "damage",
           "power": 1.4
-        }
+        },
+        "fx": "splash"
       },
       {
         "id": "feedback_loop",
@@ -493,7 +500,8 @@
         "effect": {
           "type": "damage",
           "power": 1.4
-        }
+        },
+        "fx": "impact"
       },
       {
         "id": "regression_test",

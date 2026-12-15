@@ -3,7 +3,7 @@ import { RULES } from "../config/gameRules.js";
 import { loadCards } from "../game/deckManager.js";
 import {
   createMatch, selectCharacter, performAction, replaceCharacter, autoReplace,
-  timeoutTurn, runAutoTurns, forfeitPlayer, playerReturned,
+  timeoutTurn, runAutoTurns, forfeitPlayer, playerReturned, drainEvents,
 } from "../game/gameEngine.js";
 import { publicState, handView } from "../game/views.js";
 import { findBySocket, findSpectator, publicRoom, scheduleCleanup } from "../rooms/roomManager.js";
@@ -120,6 +120,8 @@ function afterChange(io, room) {
     state.phase === "finished" ? "finished" : state.phase === "selecting" ? "selecting" : "battle";
 
   schedule(io, room);
+  const events = drainEvents(match);
+  if (events.length) io.to(room.code).emit("game:events", events); // sent before the new state
   sendHands(io, room);
   sendState(io, room);
   if (room.phase !== before) io.to(room.code).emit("room:updated", publicRoom(room));
