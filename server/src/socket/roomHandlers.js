@@ -1,6 +1,6 @@
 import {
   createRoom, joinRoom, leaveRoom, reconnect, updateSettings, publicRoom,
-  getRoom, removeSpectator, setReady,
+  getRoom, removeSpectator, setReady, rematch,
 } from "../rooms/roomManager.js";
 import {
   handleDisconnect, resumeAfterReconnect, sendSpectatorSnapshot,
@@ -114,36 +114,3 @@ export function registerRoomHandlers(io, socket) {
   socket.on("disconnect", handleLeave);
 }
 
-// After a match: everyone still connected goes back to the lobby of the same room.
-export function rematch(socketId) {
-  const found = findBySocket(socketId);
-  if (!found) {
-    return fail(findSpectator(socketId) ? "Spectators can't do that." : "You're not in a room.");
-  }
-  const { room, player } = found;
-  if (room.phase !== "finished") return fail("The match isn't over yet.");
-
-  // The host starts the rematch. If the host has left, any remaining player can.
-  if (room.hostId !== player.id) {
-    const host = room.players.find((p) => p.id === room.hostId);
-    if (host?.connected) return fail("Only the host can start a rematch.");
-    room.hostId = player.id;
-  }
-
-  clearTimeout(room.timer);
-  clearTimeout(room.cleanupTimer);
-  room.players.forEach((p) => clearTimeout(p.forfeitTimer));
-
-  room.players = room.players.filter((p) => p.connected); // people who left are dropped
-  room.players.forEach((p) => {
-    p.ready = false;
-  });
-
-  room.match = null;
-  room.timer = null;
-  room.timerKey = null;
-  room.deadline = null;
-  room.timerMs = null;
-  room.phase = "lobby";
-  return { ok: true, room };
-}
